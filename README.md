@@ -83,7 +83,11 @@ The idea comes from the slanted blue tail of the logo. The same line draws the l
 - **Theme button** (`lib/theme-sweep.ts`). A slanted line crosses the page in 600ms with the new theme behind it. Other browsers change the theme at once.
 - **LED wall** (`components/led-wall.tsx`). Square panels behind the portrait light up once, for about 1.5 seconds, when the page opens. It stands for work with a mobile LED wall crew.
 - **Hero text** (`components/hero-text.tsx`). The title types itself once. When the introduction ends with a list like "a, b and c", the three words get a soft mark. Any other sentence stays plain.
-- **Still on purpose.** Headings, About me, Education and Contact do not move, because they are for reading.
+- **Contact form** (`components/contact-form.tsx`). Only when the server has saved the message, the form fades out and a large check mark draws itself in its place. The panel keeps its height and the keyboard moves to "Message sent".
+- **LED board** (`components/led-board.tsx`, letters in `lib/led-font.ts`). Shows the languages from the dashboard once, one after another, in under 5 seconds. Then it rests. Press a language to see it again.
+- **Timeline** (`app/components.css`). The blue line follows you down Experience and education, and back up. It is only CSS, tied to scrolling.
+- **Copy email** (`components/copy-email.tsx`). The button says "Copied" for 2 seconds, and only when it worked.
+- **Still on purpose.** Headings, the text of About me and the Contact panel do not move, because they are for reading. The form only answers what you do.
 
 Most of it is CSS, with small scripts for scrolling, the menu line, the theme and the light in the first tile. Times and curves are at the top of `app/components.css`. Everything is visible without JavaScript, and movement is off for people who ask their device for less motion.
 

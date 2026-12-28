@@ -1,10 +1,12 @@
-import { ArrowRight, ArrowUpRight, Code, Database, FileText, LayoutDashboard, Mail, Wrench } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Code, Database, FileText, LayoutDashboard, Mail, MapPin, Wrench } from "lucide-react";
 import Image from "next/image";
 import { ViewTransition, type CSSProperties } from "react";
 import { GithubIcon, LinkedinIcon } from "@/components/brand-icons";
 import { ContactForm } from "@/components/contact-form";
+import { CopyEmail } from "@/components/copy-email";
 import { HeroBackdrop } from "@/components/hero-backdrop";
 import { KeyWords, Typed } from "@/components/hero-text";
+import { LedBoard } from "@/components/led-board";
 import { ProjectCard } from "@/components/project-card";
 import { Reveal } from "@/components/reveal";
 import { StatusBadge } from "@/components/status";
@@ -104,34 +106,35 @@ export default async function HomePage() {
 
       <section aria-labelledby="about" className="section">
         <SectionTitle id="about">About me</SectionTitle>
-        <div className="grid max-w-[65ch] gap-4">
-          {profile.about.map((text) => <p key={text} className="body-lg">{text}</p>)}
-          <p className="body dp-secondary">I speak {new Intl.ListFormat("en").format(profile.languages)}.</p>
-        </div>
-        <div className="mt-12">
-          <h3 className="title-2">Education and experience</h3>
-          <ol className="dp-timeline mt-2">
-            {education.map((item) => (
-              <li key={item.id} className="dp-time">
-                <p className="label dp-secondary">{item.periodLabel}</p>
-                <div>
-                  <h4 className="title-3">{item.program}</h4>
-                  <p className="control dp-secondary">{item.school}<span className="dp-kind">Education</span></p>
-                  {item.department ? <p className="small dp-secondary">{item.department}</p> : null}
-                </div>
-              </li>
-            ))}
-            {experience.map((item) => (
-              <li key={item.id} className="dp-time">
-                <p className="label dp-secondary">{formatPeriod(item)}</p>
-                <div>
-                  <h4 className="title-3">{item.title}</h4>
-                  <p className="control dp-secondary">{item.place}<span className="dp-kind">{experienceTypeLabel[item.type]}</span></p>
-                  {item.description.map((text) => <p key={text} className="small dp-secondary">{text}</p>)}
-                </div>
-              </li>
-            ))}
-          </ol>
+        <div className="dp-about">
+          <div className="grid max-w-[65ch] content-start gap-4">
+            {profile.about.map((text) => <p key={text} className="body-lg">{text}</p>)}
+          </div>
+          {profile.languages.length ? (
+            <aside aria-labelledby="languages" className="dp-about-side">
+              <h3 id="languages" className="title-3">I speak {profile.languages.length === 1 ? "one language" : `${profile.languages.length} languages`}</h3>
+              <LedBoard languages={profile.languages} />
+              {profile.location ? <p className="small dp-secondary flex gap-2 border-t border-line pt-4"><MapPin {...icon} />{profile.location}</p> : null}
+            </aside>
+          ) : null}
+          <div className="dp-about-time">
+            <h3 className="title-2">Experience and education</h3>
+            <ol className="dp-timeline mt-2">
+              {[
+                ...experience.map((item) => ({ id: item.id, when: formatPeriod(item), kind: experienceTypeLabel[item.type], title: item.title, place: item.place, text: item.description })),
+                ...education.map((item) => ({ id: item.id, when: item.periodLabel, kind: "Education", title: item.program, place: item.school, text: item.department ? [item.department] : [] })),
+              ].map(({ id, when, kind, title, place, text }) => (
+                <li key={id} className="dp-time">
+                  <p className="label dp-secondary">{when}</p>
+                  <div>
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1"><h4 className="title-3">{title}</h4><span className="dp-tag label">{kind}</span></div>
+                    <p className="control dp-secondary">{place}</p>
+                    {text.map((line) => <p key={line} className="small dp-secondary">{line}</p>)}
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
         </div>
       </section>
 
@@ -187,7 +190,10 @@ export default async function HomePage() {
             <h2 id="contact" className="title-1">Contact</h2>
             <p className="body-lg">Hiring, or have a system in mind? Tell me what you need.</p>
             {profile.email ? (
-              <a className="dp-link control" href={`mailto:${profile.email}`}><Mail {...icon} />{profile.email}</a>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                <a className="dp-link control" href={`mailto:${profile.email}`}><Mail {...icon} />{profile.email}</a>
+                <CopyEmail email={profile.email} />
+              </div>
             ) : null}
           </div>
           <ContactForm services={services.filter((s) => s.available).map(({ id, title }) => ({ id, title }))} />

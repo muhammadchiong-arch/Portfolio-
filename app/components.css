@@ -50,7 +50,7 @@ textarea.dp-input { resize: vertical; }
 .dp-input[aria-invalid="true"] { border-color: var(--danger); }
 .dp-input:disabled { border-color: var(--border); color: var(--text-secondary); cursor: not-allowed; }
 .dp-note { display: flex; align-items: center; gap: var(--space-1); color: var(--text-secondary); }
-.dp-note--error { color: var(--danger); }
+.dp-note--error { color: var(--danger); animation: dp-fade var(--time-hover) ease; }
 .dp-notice { display: flex; gap: var(--space-3); padding: var(--space-4); background: var(--surface-primary); border: 1px solid var(--border); border-radius: var(--radius-md); }
 .dp-notice { animation: dp-rise var(--time-hover) var(--ease-out) backwards; --rise: var(--space-1); }
 .dp-notice > .dp-icon { color: var(--success); }
@@ -58,6 +58,25 @@ textarea.dp-input { resize: vertical; }
 .dp-notice--danger > .dp-icon { color: var(--danger); }
 .dp-notice .control { line-height: 20px; }
 .dp-notice .small { margin-top: var(--space-1); }
+/* The contact form after sending. The form fades but keeps its place, so the panel stays as tall as it was, and the news comes on top. */
+.dp-send { display: grid; }
+.dp-send > * { grid-area: 1 / 1; }
+.dp-send > form { align-content: start; transition: opacity var(--time-hover) ease, visibility 0s; }
+.dp-send[data-sent] > form { opacity: 0; visibility: hidden; transition-delay: 0s, var(--time-hover); }
+/* First the card fades in, then the circle draws, then the check. All of it takes 700ms. */
+.dp-sent { display: grid; align-content: center; justify-items: center; gap: var(--space-2); padding: var(--space-5); text-align: center; background: var(--surface-primary); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.dp-sent:focus { outline: none; }
+.dp-sent > .dp-icon { color: var(--success); }
+.dp-sent:not([data-seen]) { animation: dp-fade var(--time-hover) ease backwards; }
+.dp-sent circle { stroke-dasharray: 63 64; }
+.dp-sent path { stroke-dasharray: 12 14; }
+@media (prefers-reduced-motion: no-preference) {
+  .dp-sent:not([data-seen]) circle { animation: dp-ring 450ms var(--ease-out) 100ms backwards; }
+  .dp-sent:not([data-seen]) path { animation: dp-check 250ms var(--ease-out) 450ms backwards; }
+}
+@keyframes dp-ring { from { stroke-dashoffset: 63.5; } }
+/* The path of this icon runs from right to left. A minus sign draws it the way a hand writes a check mark. */
+@keyframes dp-check { from { stroke-dashoffset: -13; } }
 
 .dp-nav { position: sticky; top: 0; z-index: 10; container-type: inline-size; view-transition-name: site-nav; }
 .dp-nav-menu { position: relative; }
@@ -291,12 +310,11 @@ html:has(.dp-lightbox[open]) { overflow: hidden; }
 .dp-time > .label { padding-top: var(--space-1); }
 .dp-time .small { margin-top: var(--space-3); max-width: var(--measure); }
 .dp-time .control { margin-top: var(--space-2); }
-/* The same blue line runs down the timeline. This part of the page stays still, because it is for reading. */
+/* The same blue line runs down the timeline. How it follows the reader is at the end of this file. */
 .dp-timeline { position: relative; padding-left: var(--space-6); }
 .dp-timeline::before { content: ""; position: absolute; top: 2.125rem; bottom: var(--space-5); left: 5px; width: 2px; background: var(--accent); }
 .dp-timeline > li { position: relative; }
 .dp-timeline > li::before { content: ""; position: absolute; z-index: 1; top: 2rem; left: calc(-1 * var(--space-6)); width: 12px; height: 12px; border: 2px solid var(--accent); border-radius: 50%; background: var(--background); }
-.dp-kind { margin-left: var(--space-3); color: var(--accent); }
 @media (max-width: 560px) { .dp-time { grid-template-columns: minmax(0, 1fr); } }
 .dp-certificate { display: grid; gap: var(--space-5); padding: var(--space-5); transition: border-color var(--time-hover) ease; }
 .dp-certificate-picture { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; background: var(--surface-secondary); border: 1px solid var(--border); border-radius: var(--radius-md); }
@@ -367,3 +385,38 @@ html[data-theme-switch="fade"]::view-transition-group(root), html[data-theme-swi
 @keyframes dp-letter { from { opacity: 0; } }
 @keyframes dp-cursor { from { opacity: 1; } to { opacity: 1; } }
 @keyframes dp-blink { 0% { opacity: 1; } 60%, 100% { opacity: 0; } }
+
+/* About me: the text and the timeline on the left, the LED board on the right. It stays in view while the timeline is read. */
+.dp-about { display: grid; gap: var(--space-7) var(--space-6); }
+.dp-about-side { display: grid; gap: var(--space-4); align-content: start; align-self: start; min-width: 0; padding: var(--space-5); background: var(--surface-primary); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+@media (min-width: 1024px) {
+  .dp-about { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  .dp-about-side { grid-area: 1 / 2 / span 2; position: sticky; top: calc(var(--nav-height) + var(--space-5)); }
+}
+/* The board is dark in both themes, like a real one. The mask cuts every pixel into a round light. */
+.dp-board { box-sizing: content-box; padding: var(--space-2); background: #0b0d10; border-radius: var(--radius-md); }
+.dp-board > canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; -webkit-mask: radial-gradient(circle closest-side, #000 78%, transparent 82%) 0 0 / calc(100% / var(--columns)) calc(100% / 11); mask: radial-gradient(circle closest-side, #000 78%, transparent 82%) 0 0 / calc(100% / var(--columns)) calc(100% / 11); }
+/* Without JavaScript the board would stay empty. The names below it are enough. */
+@media (scripting: none) { .dp-board { display: none; } .dp-pick { pointer-events: none; } }
+.dp-pick { min-height: var(--control-height); padding: 0 var(--space-3); background: none; border: 1px solid var(--border); border-radius: var(--radius-md); color: var(--text-secondary); cursor: pointer; transition: color var(--time-hover) ease, background-color var(--time-hover) ease, border-color var(--time-hover) ease, transform var(--time-hover) var(--ease-out); }
+.dp-pick[aria-pressed="true"] { background: var(--accent-subtle); border-color: var(--accent); color: var(--text-primary); }
+.dp-pick:active { transform: scale(0.97); transition-duration: var(--time-press); }
+@media (hover: hover) { .dp-pick:hover { color: var(--text-primary); border-color: var(--border-strong); } .dp-pick[aria-pressed="true"]:hover { border-color: var(--accent); } }
+@media (prefers-reduced-motion: reduce) { .dp-pick:active { transform: none; } }
+
+/* The blue line follows the reader down the timeline. Its tip stays about two thirds down the screen, and a node fills when the tip gets there.
+   The ranges start and end where the line does. The 0px counts the whole screen, or the browser would leave out the space for the menu bar.
+   Browsers without scroll timelines, and people who want less motion, get the finished line. */
+.dp-timeline > li::before { background: var(--accent); }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .dp-timeline::after { content: ""; position: absolute; top: 2.125rem; bottom: var(--space-5); left: 5px; width: 2px; background: var(--border-strong); z-index: -1; }
+    .dp-timeline { isolation: isolate; view-timeline: --line block 0px; }
+    .dp-timeline::before { transform-origin: top; animation: dp-grow linear both; animation-timeline: --line; animation-range: cover calc(35vh + 2.125rem) cover calc(100% - 65vh - var(--space-5)); }
+    /* Named on the list item, because view() on the dot would measure the dot. */
+    .dp-timeline > li { view-timeline: --step block 0px; }
+    .dp-timeline > li::before { animation: dp-fill linear both; animation-timeline: --step; animation-range: cover calc(35vh + 2rem) cover calc(35vh + 2.75rem); }
+  }
+}
+@keyframes dp-grow { from { transform: scaleY(0); } }
+@keyframes dp-fill { from { background: var(--background); border-color: var(--border-strong); } }
