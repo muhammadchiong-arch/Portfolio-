@@ -27,6 +27,7 @@ export default async function SettingsPage() {
           <h2 id="photo" className="title-3">Profile photo</h2>
           {profile.photoUrl ? <Image src={profile.photoUrl} alt={profile.photoAlt ?? "Your photo"} width={120} height={150} className="rounded-lg bg-photo" /> : null}
           <UploadForm action={uploadPhoto} accept="image/jpeg,image/png,image/webp" label="New photo" button="Upload photo" />
+          <p className="small dp-secondary">Use a PNG or WebP with a transparent background to keep the glow behind you. Any other photo covers it.</p>
         </section>
         <section className="dp-tile" aria-labelledby="resume">
           <h2 id="resume" className="title-3">Resume</h2>

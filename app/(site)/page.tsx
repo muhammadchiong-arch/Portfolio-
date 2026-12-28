@@ -31,7 +31,7 @@ export default async function HomePage() {
   return (
     <ViewTransition enter="page" exit="page" default="none">
     <div className="container-page">
-      <section aria-labelledby="name" className="grid gap-4 pt-4 md:grid-cols-[3fr_2fr] md:pt-6">
+      <section aria-labelledby="name" data-hero className="grid gap-4 pt-4 md:grid-cols-[3fr_2fr] md:pt-6">
         <div className="dp-tile dp-hero md:min-h-[30rem] md:p-8">
           <HeroBackdrop />
           <div className="grid gap-4">
@@ -59,7 +59,8 @@ export default async function HomePage() {
           </div>
         </div>
         {profile.photoUrl ? (
-          <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-line bg-photo md:aspect-auto">
+          <div className="dp-portrait relative aspect-[4/5] overflow-hidden rounded-2xl border border-line bg-photo md:aspect-auto">
+            <HeroBackdrop photo />
             <div className="dp-photo"><Image src={profile.photoUrl} alt={profile.photoAlt ?? ""} fill preload sizes="(min-width: 768px) 460px, 100vw" className="object-cover object-[50%_20%]" /></div>
           </div>
         ) : null}

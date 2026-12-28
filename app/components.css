@@ -63,7 +63,9 @@ textarea.dp-input { resize: vertical; }
 .dp-nav-menu { position: relative; }
 .dp-nav-line { position: absolute; left: 0; bottom: 4px; width: 1px; height: 2px; background: var(--accent); opacity: 0; transform-origin: left; pointer-events: none; transition: transform 250ms var(--ease-out), opacity var(--time-hover) ease; }
 .dp-nav-bar { position: relative; display: flex; align-items: center; gap: var(--space-4); height: var(--nav-height); padding: 0 var(--space-5); background: var(--surface-nav); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); }
-.dp-brand { text-decoration: none; margin-right: auto; white-space: nowrap; }
+/* The tail hangs below the letters, so the mark sits a little lower to line up with the name. */
+.dp-mark { flex: none; display: block; width: auto; height: 1.625rem; transform: translateY(2px); }
+.dp-brand { display: inline-flex; align-items: center; gap: var(--space-3); text-decoration: none; margin-right: auto; white-space: nowrap; }
 .dp-nav ul { display: flex; gap: var(--space-1); }
 .dp-navlink { display: flex; align-items: center; height: var(--control-height); padding: 0 var(--space-3); border-radius: var(--radius-md); color: var(--text-secondary); text-decoration: none; transition: color var(--time-hover) ease; }
 .dp-navlink:hover { color: var(--text-primary); }
@@ -105,20 +107,31 @@ textarea.dp-input { resize: vertical; }
 @keyframes dp-word { from { transform: translateY(115%); } }
 .dp-nav-bar { animation: dp-fade 300ms ease backwards; }
 @keyframes dp-fade { from { opacity: 0; } }
-.dp-photo { position: absolute; inset: 0; animation: dp-photo 900ms var(--ease-out) backwards; }
-@keyframes dp-photo { from { transform: scale(1.06); } }
-/* A small drift while the page scrolls. Browsers without scroll timelines show a still photo. */
+/* The portrait: a glow and a grid, then the person (a picture with a transparent background), then a fade at the bottom.
+   The person is never faded in, so the photo shows at once. A picture without transparency simply covers the glow. */
+.dp-portrait { isolation: isolate; }
+.dp-portrait::after { content: ""; position: absolute; inset: auto 0 0; height: 28%; background: linear-gradient(transparent, var(--photo-ground)); pointer-events: none; }
+.dp-photo { position: absolute; inset: 0; animation: dp-photo 700ms var(--ease-out) 120ms backwards; }
+@keyframes dp-photo { from { transform: translateY(12px); } }
+/* While the page scrolls, the background falls behind and the person stays. Browsers without scroll timelines show it still. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .dp-photo > img { animation: dp-drift linear both; animation-timeline: view(); animation-range: exit; }
+    .dp-portrait .dp-glow { animation: dp-fade 600ms ease backwards, dp-drift linear both; animation-timeline: auto, --portrait; animation-range: normal, exit; }
+    .dp-portrait { view-timeline: --portrait; }
   }
 }
-@keyframes dp-drift { to { transform: translateY(5%); } }
+@keyframes dp-drift { to { transform: translateY(12%); } }
 
 .dp-hero { position: relative; isolation: isolate; overflow: hidden; }
 .dp-backdrop { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 .dp-backdrop::after { content: ""; position: absolute; inset: 0; opacity: 0.55; background: linear-gradient(var(--border) 1px, transparent 1px) 0 -1px / 100% 40px, linear-gradient(90deg, var(--border) 1px, transparent 1px) -1px 0 / 40px 100%; -webkit-mask-image: radial-gradient(90% 90% at 100% 100%, #000, transparent 70%); mask-image: radial-gradient(90% 90% at 100% 100%, #000, transparent 70%); }
 .dp-light { position: absolute; top: 0; left: 0; width: 28rem; height: 28rem; border-radius: 50%; background: radial-gradient(closest-side, var(--accent-subtle), transparent); opacity: 0; transition: opacity 300ms ease; will-change: transform; }
+
+.dp-backdrop--photo::after { content: none; }
+/* Taller than its box, so no edge shows while it moves. */
+.dp-glow { position: absolute; inset: -14% 0 0; animation: dp-fade 600ms ease backwards; background: radial-gradient(60% 46% at 50% 44%, rgb(100 140 255 / 0.5), transparent); }
+.dp-glow::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgb(245 247 250 / 0.09) 1px, transparent 1px) 0 -1px / 100% 40px, linear-gradient(90deg, rgb(245 247 250 / 0.09) 1px, transparent 1px) -1px 0 / 40px 100%; -webkit-mask-image: linear-gradient(#000, transparent 85%); mask-image: linear-gradient(#000, transparent 85%); }
+.dp-backdrop--photo .dp-light { background: radial-gradient(closest-side, rgb(134 165 255 / 0.4), transparent); }
 
 .dp-shot { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; padding: 0; overflow: hidden; background: var(--surface-secondary); border: 1px solid var(--border); border-radius: var(--radius-lg); color: var(--text-primary); cursor: zoom-in; transition: border-color var(--time-hover) ease, transform var(--time-hover) var(--ease-out); }
 .dp-shot:active { transform: scale(0.99); transition-duration: var(--time-press); }

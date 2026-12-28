@@ -52,6 +52,7 @@ Changes from the dashboard show right away. If you change the database another w
 | --- | --- |
 | `app/(site)` | The public pages |
 | `app/admin` | Sign in and the dashboard |
+| `components/logo.tsx` | The QC logo. The browser and phone icons are `app/icon.svg` and `app/apple-icon.png` |
 | `components/` | Buttons, cards, forms, navigation |
 | `lib/admin/resources.ts` | The fields of every dashboard list. Add a field here and in the schema |
 | `lib/admin/actions.ts` | Everything the dashboard can change. Each action checks the session first |

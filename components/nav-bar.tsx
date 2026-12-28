@@ -4,6 +4,7 @@ import { Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 const links = [
@@ -68,7 +69,7 @@ export function NavBar({ name }: { name: string }) {
   return (
     <header className="dp-nav" onKeyDown={(event) => event.key === "Escape" && setOpen(false)}>
       <div className="dp-nav-bar">
-        <Link className="dp-brand title-3" href="/">{name}</Link>
+        <Link className="dp-brand title-3" href="/"><Logo />{name}</Link>
         <nav id="main-menu" aria-label="Main" className={open ? "dp-nav-menu is-open" : "dp-nav-menu"}>
           <ul ref={list}>
             {links.map(({ label, id }) => (
