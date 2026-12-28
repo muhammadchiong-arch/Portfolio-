@@ -1,0 +1,274 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ProjectType {
+  ACADEMIC
+  PERSONAL
+  FREELANCE
+}
+
+enum ExperienceType {
+  EMPLOYMENT
+  FREELANCE
+  INTERNSHIP
+  VOLUNTEER
+  ACTIVITY
+}
+
+enum SkillCategory {
+  LANGUAGE
+  FRONTEND
+  BACKEND
+  DATABASE
+  TOOL
+}
+
+enum InquiryStatus {
+  NEW
+  READ
+  REPLIED
+  ARCHIVED
+}
+
+/// One row only: the owner's details and the site's settings.
+model SiteProfile {
+  id              Int      @id @default(1)
+  name            String
+  shortName       String   @map("short_name")
+  title           String
+  intro           String
+  about           String[]
+  languages       String[]
+  photoUrl        String?  @map("photo_url")
+  photoAlt        String?  @map("photo_alt")
+  resumeUrl       String?  @map("resume_url")
+  email           String?
+  location        String?
+  githubUrl       String?  @map("github_url")
+  linkedinUrl     String?  @map("linkedin_url")
+  /// Empty hides the availability badge.
+  isAvailable     Boolean? @map("is_available")
+  metaTitle       String   @map("meta_title")
+  metaDescription String   @map("meta_description")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@map("site_profile")
+}
+
+model Project {
+  id          String         @id @default(cuid())
+  slug        String         @unique
+  title       String
+  type        ProjectType
+  /// Short note on where the project stands, for example "In development".
+  stage       String?
+  summary     String
+  description String[]
+  features    String[]
+  role        String?
+  challenges  String?
+  repoUrl     String?        @map("repo_url")
+  demoUrl     String?        @map("demo_url")
+  featured    Boolean        @default(false)
+  published   Boolean        @default(false)
+  position    Int            @default(0)
+  images      ProjectImage[]
+  skills      ProjectSkill[]
+  createdAt   DateTime       @default(now()) @map("created_at")
+  updatedAt   DateTime       @updatedAt @map("updated_at")
+
+  @@index([published, position])
+  @@map("project")
+}
+
+model ProjectImage {
+  id          String   @id @default(cuid())
+  projectId   String   @map("project_id")
+  url         String
+  alt         String
+  isThumbnail Boolean  @default(false) @map("is_thumbnail")
+  position    Int      @default(0)
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@index([projectId, position])
+  @@map("project_image")
+}
+
+model Skill {
+  id        String         @id @default(cuid())
+  name      String         @unique
+  category  SkillCategory
+  /// Off for tools that only appear on a project, not in the skills list.
+  published Boolean        @default(true)
+  position  Int            @default(0)
+  projects  ProjectSkill[]
+  createdAt DateTime       @default(now()) @map("created_at")
+  updatedAt DateTime       @updatedAt @map("updated_at")
+
+  @@index([category, position])
+  @@map("skill")
+}
+
+model ProjectSkill {
+  projectId String  @map("project_id")
+  skillId   String  @map("skill_id")
+  position  Int     @default(0)
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  skill     Skill   @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, skillId])
+  @@index([skillId])
+  @@map("project_skill")
+}
+
+model Experience {
+  id          String         @id @default(cuid())
+  title       String
+  place       String
+  type        ExperienceType
+  startDate   DateTime?      @map("start_date") @db.Date
+  /// Empty means it is still going on.
+  endDate     DateTime?      @map("end_date") @db.Date
+  /// Shown instead of the dates when set, for example "2026".
+  periodLabel String?        @map("period_label")
+  description String[]
+  published   Boolean        @default(true)
+  position    Int            @default(0)
+  createdAt   DateTime       @default(now()) @map("created_at")
+  updatedAt   DateTime       @updatedAt @map("updated_at")
+
+  @@index([published, position])
+  @@map("experience")
+}
+
+model Education {
+  id           String   @id @default(cuid())
+  school       String
+  department   String?
+  program      String
+  location     String?
+  /// What to show for the time, for example "4th-year student" or "2027".
+  periodLabel  String   @map("period_label")
+  coursework   String[]
+  distinctions String[]
+  published    Boolean  @default(true)
+  position     Int      @default(0)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@map("education")
+}
+
+model Service {
+  id          String    @id @default(cuid())
+  title       String
+  description String
+  icon        String    @default("code")
+  available   Boolean   @default(true)
+  published   Boolean   @default(false)
+  position    Int       @default(0)
+  inquiries   Inquiry[]
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  @@index([published, position])
+  @@map("service")
+}
+
+model Inquiry {
+  id        String        @id @default(cuid())
+  name      String
+  email     String
+  message   String
+  status    InquiryStatus @default(NEW)
+  serviceId String?       @map("service_id")
+  service   Service?      @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  createdAt DateTime      @default(now()) @map("created_at")
+  updatedAt DateTime      @updatedAt @map("updated_at")
+
+  @@index([status, createdAt])
+  @@map("inquiry")
+}
+
+// ---- Sign in. These five tables belong to Better Auth. ----
+
+/// There is no sign-up page, so everyone in this table is an admin.
+model User {
+  id            String    @id
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @default(now()) @updatedAt
+  sessions      Session[]
+  accounts      Account[]
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @default(now()) @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+/// Counts repeated tries for sign in and for the contact form.
+model RateLimit {
+  id          String @id
+  key         String @unique
+  count       Int
+  lastRequest BigInt
+
+  @@map("rate_limit")
+}
