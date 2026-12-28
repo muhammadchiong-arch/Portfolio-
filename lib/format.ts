@@ -1,9 +1,25 @@
-import type { ExperienceType, ProjectType, SkillCategory } from "@/lib/generated/prisma/enums";
+import type { ExperienceType, LinkKind, ProjectStatus, ProjectType, SkillCategory } from "@/lib/generated/prisma/enums";
 
 export const projectTypeLabel: Record<ProjectType, string> = {
   ACADEMIC: "Academic project",
   PERSONAL: "Personal project",
   FREELANCE: "Freelance project",
+};
+
+export const projectStatusLabel: Record<ProjectStatus, string> = {
+  LIVE: "Live project",
+  IN_DEVELOPMENT: "In development",
+  COMPLETED: "Completed",
+  PROTOTYPE: "Prototype",
+  MAINTENANCE: "Maintenance",
+  ARCHIVED: "Archived",
+};
+
+export const linkKindLabel: Record<LinkKind, string> = {
+  VIDEO: "Video or recording",
+  DOCUMENTATION: "Documentation",
+  DESIGN: "Design reference",
+  OTHER: "Other",
 };
 
 export const experienceTypeLabel: Record<ExperienceType, string> = {
@@ -19,7 +35,10 @@ export const skillGroups: { category: SkillCategory; title: string }[] = [
   { category: "FRONTEND", title: "Frontend" },
   { category: "BACKEND", title: "Backend" },
   { category: "DATABASE", title: "Database" },
-  { category: "TOOL", title: "Tools" },
+  { category: "TOOL", title: "Development environment" },
+  { category: "HOSTING", title: "Hosting and deployment" },
+  { category: "DESIGN", title: "Design and UI/UX" },
+  { category: "AI", title: "AI-assisted development" },
 ];
 
 const month = new Intl.DateTimeFormat("en", { month: "short", year: "numeric", timeZone: "UTC" });
@@ -32,6 +51,11 @@ export function formatPeriod(item: { startDate: Date | null; endDate: Date | nul
   if (!item.endDate) return `${start} to present`;
   const end = month.format(item.endDate);
   return start === end ? start : `${start} to ${end}`;
+}
+
+/** "Issued Mar 2026", with the end when there is one. Says "until" and not "valid", which the site cannot know. */
+export function formatIssued({ issuedAt, expiresAt }: { issuedAt: Date; expiresAt: Date | null }) {
+  return `Issued ${month.format(issuedAt)}${expiresAt ? `, until ${month.format(expiresAt)}` : ""}`;
 }
 
 const day = new Intl.DateTimeFormat("en", { month: "short", day: "numeric", year: "numeric", timeZone: "Asia/Manila" });

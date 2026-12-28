@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useActionState, type FormEvent } from "react";
+import { Fragment, startTransition, useActionState, type FormEvent } from "react";
 import { Button, FieldRow, Notice } from "@/components/form";
 import type { ActionState } from "@/lib/admin/actions";
 import type { Field, FormValues } from "@/lib/admin/fields";
@@ -22,7 +22,10 @@ export function ItemForm({ action, fields, values = {}, choices, label = "Save" 
   return (
     <form action={submit} onSubmit={onSubmit} noValidate className="grid max-w-[44rem] gap-5">
       {fields.map((field) => (
-        <FieldRow key={field.name} field={field} value={values[field.name]} error={state.errors?.[field.name]} choices={choices} />
+        <Fragment key={field.name}>
+          {field.section ? <h2 className="title-3 border-line pt-6 not-first:mt-3 not-first:border-t first:pt-0">{field.section}</h2> : null}
+          <FieldRow field={field} value={values[field.name]} error={state.errors?.[field.name]} choices={choices} />
+        </Fragment>
       ))}
       {state.message ? <Notice tone={state.ok ? "success" : "danger"} title={state.message} /> : null}
       <Button type="submit" busy={busy} className="justify-self-start">{busy ? "Saving" : label}</Button>

@@ -1,6 +1,7 @@
 import { z } from "zod";
+import { MAX_LINKS, type LinkValue } from "@/lib/admin/links";
 
-export type FieldType = "text" | "textarea" | "lines" | "select" | "checkbox" | "choice" | "date" | "url" | "email" | "skills";
+export type FieldType = "text" | "textarea" | "lines" | "select" | "checkbox" | "choice" | "date" | "url" | "email" | "skills" | "links";
 
 export type Field = {
   name: string;
@@ -9,19 +10,33 @@ export type Field = {
   required?: boolean;
   max?: number;
   help?: string;
+  /** Starts a new part of the form with this heading. */
+  section?: string;
   options?: { value: string; label: string }[];
 };
 
-export type FieldValue = string | string[] | boolean | null;
+export type FieldValue = string | string[] | LinkValue[] | boolean | null;
 export type FormValues = Record<string, FieldValue>;
 export type FieldErrors = Record<string, string>;
 
 const webAddress = z.url({ protocol: /^https?$/, hostname: z.regexes.domain });
 const splitLines = (text: string) => text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
 
+/** Rows of kind, label and address. Rows left fully empty are dropped. */
+function readLinks(field: Field, form: FormData): { value: LinkValue[]; error?: string } {
+  const column = (part: string) => form.getAll(`${field.name}.${part}`).map((value) => (typeof value === "string" ? value.trim() : ""));
+  const [kinds, labels, urls] = [column("kind"), column("label"), column("url")];
+  const value = urls.map((url, i) => ({ kind: kinds[i] ?? "", label: labels[i] ?? "", url })).filter((link) => link.label || link.url);
+  if (value.length > MAX_LINKS) return { value, error: `Use at most ${MAX_LINKS} links.` };
+  const bad = value.findIndex((link) => !link.label || link.label.length > 80 || link.url.length > 500 || !webAddress.safeParse(link.url).success || !field.options?.some((o) => o.value === link.kind));
+  return bad < 0 ? { value } : { value, error: `Link ${bad + 1} needs a name of up to 80 characters and a full address that starts with https://` };
+}
+
 function readOne(field: Field, form: FormData): { value: FieldValue | Date; error?: string } {
   if (field.type === "checkbox") return { value: form.get(field.name) === "on" };
   if (field.type === "skills") return { value: form.getAll(field.name).map(String) };
+
+  if (field.type === "links") return readLinks(field, form);
 
   const raw = form.get(field.name);
   const text = typeof raw === "string" ? raw.trim() : "";

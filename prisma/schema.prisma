@@ -27,6 +27,25 @@ enum SkillCategory {
   BACKEND
   DATABASE
   TOOL
+  HOSTING
+  DESIGN
+  AI
+}
+
+enum ProjectStatus {
+  LIVE
+  IN_DEVELOPMENT
+  COMPLETED
+  PROTOTYPE
+  MAINTENANCE
+  ARCHIVED
+}
+
+enum LinkKind {
+  VIDEO
+  DOCUMENTATION
+  DESIGN
+  OTHER
 }
 
 enum InquiryStatus {
@@ -63,26 +82,44 @@ model SiteProfile {
 }
 
 model Project {
-  id          String         @id @default(cuid())
-  slug        String         @unique
-  title       String
-  type        ProjectType
-  /// Short note on where the project stands, for example "In development".
-  stage       String?
-  summary     String
-  description String[]
-  features    String[]
-  role        String?
-  challenges  String?
-  repoUrl     String?        @map("repo_url")
-  demoUrl     String?        @map("demo_url")
-  featured    Boolean        @default(false)
-  published   Boolean        @default(false)
-  position    Int            @default(0)
-  images      ProjectImage[]
-  skills      ProjectSkill[]
-  createdAt   DateTime       @default(now()) @map("created_at")
-  updatedAt   DateTime       @updatedAt @map("updated_at")
+  id               String         @id @default(cuid())
+  slug             String         @unique
+  title            String
+  type             ProjectType
+  category         String?
+  /// Empty shows no status. Live also needs a link and liveConfirmed.
+  status           ProjectStatus?
+  /// The owner opened the live link and saw it work.
+  liveConfirmed    Boolean        @default(false) @map("live_confirmed")
+  /// Short note next to the status, for example "Waiting for the owner's testing".
+  stage            String?
+  summary          String
+  description      String[]
+  features         String[]
+  role             String?
+  problem          String?
+  solution         String?
+  responsibilities String[]
+  challenges       String?
+  lessons          String?
+  outcome          String?
+  repoUrl          String?        @map("repo_url")
+  /// A private repository's address never leaves the server.
+  repoPrivate      Boolean        @default(false) @map("repo_private")
+  demoUrl          String?        @map("demo_url")
+  figmaUrl         String?        @map("figma_url")
+  videoUrl         String?        @map("video_url")
+  /// Result of the last check from the dashboard. Empty demoOk means the answer was unclear.
+  demoOk           Boolean?       @map("demo_ok")
+  demoCheckedAt    DateTime?      @map("demo_checked_at")
+  featured         Boolean        @default(false)
+  published        Boolean        @default(false)
+  position         Int            @default(0)
+  images           ProjectImage[]
+  links            ProjectLink[]
+  skills           ProjectSkill[]
+  createdAt        DateTime       @default(now()) @map("created_at")
+  updatedAt        DateTime       @updatedAt @map("updated_at")
 
   @@index([published, position])
   @@map("project")
@@ -93,6 +130,7 @@ model ProjectImage {
   projectId   String   @map("project_id")
   url         String
   alt         String
+  caption     String?
   isThumbnail Boolean  @default(false) @map("is_thumbnail")
   position    Int      @default(0)
   project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
@@ -103,10 +141,32 @@ model ProjectImage {
   @@map("project_image")
 }
 
+model ProjectLink {
+  id        String   @id @default(cuid())
+  projectId String   @map("project_id")
+  kind      LinkKind @default(OTHER)
+  label     String
+  url       String
+  position  Int      @default(0)
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, position])
+  @@map("project_link")
+}
+
+/// Everything in "Tools & Technologies". Projects pick what they were built with from here.
 model Skill {
   id        String         @id @default(cuid())
   name      String         @unique
   category  SkillCategory
+  /// What it is used for, in a few words.
+  purpose   String?
+  /// Optional, in words. Never a percentage.
+  level     String?
+  /// A key from lib/tool-icons.ts.
+  icon      String?
+  /// An uploaded icon. It wins over the one above.
+  iconUrl   String?        @map("icon_url")
   /// Off for tools that only appear on a project, not in the skills list.
   published Boolean        @default(true)
   position  Int            @default(0)
@@ -166,6 +226,27 @@ model Education {
   updatedAt    DateTime @updatedAt @map("updated_at")
 
   @@map("education")
+}
+
+/// The section on the site shows up with the first published certificate.
+model Certificate {
+  id            String    @id @default(cuid())
+  title         String
+  issuer        String
+  issuedAt      DateTime  @map("issued_at") @db.Date
+  /// Empty means it does not expire.
+  expiresAt     DateTime? @map("expires_at") @db.Date
+  credentialId  String?   @map("credential_id")
+  credentialUrl String?   @map("credential_url")
+  description   String?
+  imageUrl      String?   @map("image_url")
+  published     Boolean   @default(false)
+  position      Int       @default(0)
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  @@index([published, position])
+  @@map("certificate")
 }
 
 model Service {

@@ -22,14 +22,14 @@ async function read(file: FormDataEntryValue | null) {
 }
 
 /** Redraws the picture as WebP. This also removes hidden details, such as where a photo was taken. */
-export async function readPicture(file: FormDataEntryValue | null) {
+export async function readPicture(file: FormDataEntryValue | null, size = 2000) {
   const bytes = await read(file);
   const type = sniff(bytes);
   if (!type || type === "pdf") throw new UploadError("Use a JPG, PNG or WebP picture.");
   try {
     return await sharp(bytes, { limitInputPixels: 50_000_000 })
       .rotate()
-      .resize({ width: 2000, height: 2000, fit: "inside", withoutEnlargement: true })
+      .resize({ width: size, height: size, fit: "inside", withoutEnlargement: true })
       .webp({ quality: 84 })
       .toBuffer();
   } catch {

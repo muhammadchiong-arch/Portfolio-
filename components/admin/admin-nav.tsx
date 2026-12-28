@@ -9,8 +9,8 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { authClient } from "@/lib/auth-client";
 
 const links = [
-  ["Overview", "/admin"], ["Inquiries", "/admin/inquiries"], ["Projects", "/admin/projects"], ["Skills", "/admin/skills"],
-  ["Experience", "/admin/experience"], ["Education", "/admin/education"], ["Services", "/admin/services"], ["Settings", "/admin/settings"],
+  ["Overview", "/admin"], ["Inquiries", "/admin/inquiries"], ["Projects", "/admin/projects"], ["Tools", "/admin/skills"],
+  ["Experience", "/admin/experience"], ["Education", "/admin/education"], ["Certifications", "/admin/certificates"], ["Services", "/admin/services"], ["Settings", "/admin/settings"],
 ];
 
 export function AdminNav({ unread }: { unread: number }) {

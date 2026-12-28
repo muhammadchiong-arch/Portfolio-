@@ -11,6 +11,8 @@ const contentPolicy = [
   `img-src 'self' data: blob: ${blob}`,
   "font-src 'self'",
   `connect-src 'self'${dev ? " ws:" : ""}`,
+  // Demo videos. The player loads only after a visitor presses play.
+  "frame-src https://www.youtube-nocookie.com https://player.vimeo.com https://www.loom.com",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

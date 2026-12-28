@@ -2,7 +2,9 @@
 
 import { CircleAlert, CircleCheck, LoaderCircle } from "lucide-react";
 import { useId, type ComponentProps, type ReactNode } from "react";
+import { LinkRows } from "@/components/admin/link-rows";
 import type { Field, FieldValue } from "@/lib/admin/fields";
+import type { LinkValue } from "@/lib/admin/links";
 
 export function Notice({ tone, title, children }: { tone: "success" | "danger"; title: string; children?: ReactNode }) {
   const Icon = tone === "danger" ? CircleAlert : CircleCheck;
@@ -58,8 +60,17 @@ export function FieldRow({ field, value, error, choices = [], inputProps }: Fiel
       </div>
     );
 
+  if (field.type === "links")
+    return (
+      <fieldset aria-describedby={shared["aria-describedby"]}>
+        <legend className="control mb-2">{field.label}<span className="dp-optional small"> (optional)</span></legend>
+        <LinkRows name={field.name} kinds={field.options ?? []} value={Array.isArray(value) ? (value as LinkValue[]) : []} />
+        {noteLine}
+      </fieldset>
+    );
+
   if (field.type === "skills") {
-    const picked = Array.isArray(value) ? value : [];
+    const picked = Array.isArray(value) ? (value as string[]) : [];
     return (
       <fieldset>
         <legend className="control mb-2">{field.label}</legend>
@@ -71,6 +82,7 @@ export function FieldRow({ field, value, error, choices = [], inputProps }: Fiel
             </label>
           ))}
         </div>
+        {noteLine}
       </fieldset>
     );
   }
@@ -82,7 +94,7 @@ export function FieldRow({ field, value, error, choices = [], inputProps }: Fiel
         <textarea {...shared} rows={field.type === "lines" ? 5 : 3} maxLength={field.max} defaultValue={text} />
       ) : field.type === "select" || field.type === "choice" ? (
         <select {...shared} defaultValue={text}>
-          {field.type === "select" && !text ? <option value="">Choose one</option> : null}
+          {field.type === "select" && !(field.required && text) ? <option value="">{field.required ? "Choose one" : "None"}</option> : null}
           {field.options?.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
         </select>
       ) : (

@@ -33,9 +33,9 @@ export default async function SettingsPage() {
           {profile.resumeUrl ? (
             <div className="flex flex-wrap items-center gap-4">
               <a className="dp-link control" href={profile.resumeUrl} target="_blank">Open the current resume</a>
-              <ConfirmButton small action={removeResume} label="Remove" title="Remove the resume?" text="The download button goes away until you upload a new one." />
+              <ConfirmButton small action={removeResume} label="Remove" title="Remove the resume?" text="The View resume button goes away until you upload a new one." />
             </div>
-          ) : <p className="small dp-secondary">No resume yet, so the download button is hidden. Check it for private details before you upload it: anyone can open it.</p>}
+          ) : <p className="small dp-secondary">No resume yet, so the View resume button is hidden. Check it for private details before you upload it: anyone can open it.</p>}
           <UploadForm action={uploadResume} accept="application/pdf" label="New resume, PDF" button="Upload resume" />
         </section>
       </div>

@@ -18,7 +18,7 @@ export const profile: Prisma.SiteProfileCreateInput = {
   languages: ["English", "Filipino", "Tausug", "Chavacano", "Bisaya (conversational)"],
   photoUrl: "/profile.webp",
   photoAlt: "Portrait of Muhammad Qhair Chiong in a light blue collared shirt",
-  // Add the corrected resume before launch. The download button stays hidden until then.
+  // Add the corrected resume before launch. The View resume button stays hidden until then.
   resumeUrl: null,
   email: "kairchiong@gmail.com",
   location: "Zamboanga City, Philippines",
@@ -80,7 +80,8 @@ export const projects: ProjectSeed[] = [
     slug: "zppsu-hr-onboarding",
     title: "ZPPSU HR Onboarding",
     type: "ACADEMIC",
-    stage: "Group capstone, in development",
+    status: "IN_DEVELOPMENT",
+    stage: "Group capstone",
     summary:
       "A web-based HR system for Zamboanga Peninsula Polytechnic State University. It moves the onboarding of new employees online.",
     description: [
@@ -94,7 +95,7 @@ export const projects: ProjectSeed[] = [
     slug: "laundrytrack",
     title: "LaundryTrack",
     type: "ACADEMIC",
-    stage: "In development",
+    status: "IN_DEVELOPMENT",
     summary: "A laundry shop system that follows each order from booking to pickup, so customers can check it themselves.",
     description: [
       "Customers book a drop-off online, and walk-in customers can track their laundry with an order number. Staff move each order forward one step at a time.",

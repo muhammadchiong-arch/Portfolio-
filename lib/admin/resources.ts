@@ -1,5 +1,6 @@
 import type { Field } from "@/lib/admin/fields";
-import { experienceTypeLabel, projectTypeLabel, skillGroups } from "@/lib/format";
+import { experienceTypeLabel, linkKindLabel, projectStatusLabel, projectTypeLabel, skillGroups } from "@/lib/format";
+import { toolIcons } from "@/lib/tool-icons";
 
 const options = (labels: Record<string, string>) => Object.entries(labels).map(([value, label]) => ({ value, label }));
 const published = (help: string): Field => ({ name: "published", label: "Show on the site", type: "checkbox", help });
@@ -14,31 +15,46 @@ export const resources = {
     one: "project",
     nameField: "title",
     fields: [
-      { name: "title", label: "Title", type: "text", required: true, max: 80 },
+      { name: "title", label: "Title", type: "text", required: true, max: 80, section: "Basics" },
       { name: "slug", label: "Page address", type: "text", max: 80, help: "The last part of the link. Leave it empty to make it from the title." },
       { name: "type", label: "Type", type: "select", required: true, options: options(projectTypeLabel) },
-      { name: "stage", label: "Where it stands", type: "text", max: 80, help: "For example: In development." },
+      { name: "category", label: "Category", type: "text", max: 40, help: "For example: Management system." },
       { name: "summary", label: "Summary", type: "textarea", required: true, max: 300, help: "One or two sentences. Shown on the card." },
-      { name: "description", label: "About the project", type: "lines", help: "Each line becomes a paragraph." },
+      { name: "skills", label: "Built with", type: "skills", help: "Only what the project really uses." },
+      { name: "status", label: "Status", type: "select", options: options(projectStatusLabel), section: "Status", help: "Live needs a website link and your confirmation below." },
+      { name: "liveConfirmed", label: "I opened the live website and it works for everyone", type: "checkbox", help: "The Live badge stays hidden without this." },
+      { name: "stage", label: "Status note", type: "text", max: 80, help: "A short detail, for example: Waiting for the owner's testing." },
+      { name: "description", label: "Overview", type: "lines", help: "Each line becomes a paragraph.", section: "Case study" },
+      { name: "problem", label: "The problem", type: "textarea", max: 1000 },
+      { name: "solution", label: "The solution", type: "textarea", max: 1000 },
       { name: "features", label: "What it does", type: "lines", help: "One feature per line." },
-      { name: "skills", label: "Built with", type: "skills" },
-      { name: "role", label: "My part", type: "textarea", max: 1000, help: "What you built yourself. Important for group work." },
+      { name: "role", label: "My role", type: "textarea", max: 1000, help: "What you built yourself. Important for group work." },
+      { name: "responsibilities", label: "What I was responsible for", type: "lines", help: "One per line." },
       { name: "challenges", label: "Challenges", type: "textarea", max: 2000 },
-      { name: "repoUrl", label: "Code link", type: "url" },
-      { name: "demoUrl", label: "Live demo link", type: "url" },
-      { name: "featured", label: "Feature this project", type: "checkbox", help: "Shown first and larger. Only one project can be featured." },
+      { name: "lessons", label: "What I learned", type: "textarea", max: 2000 },
+      { name: "outcome", label: "Outcome", type: "textarea", max: 1000, help: "What came out of it. Only results you can back up." },
+      { name: "demoUrl", label: "Live website", type: "url", max: 500, section: "Links", help: "Every link here is public. Leave out anything private." },
+      { name: "repoUrl", label: "Code on GitHub", type: "url", max: 500 },
+      { name: "repoPrivate", label: "The repository is private", type: "checkbox", help: "Visitors see \"Private repository\" and never get the link." },
+      { name: "figmaUrl", label: "Figma prototype", type: "url", max: 500 },
+      { name: "videoUrl", label: "Demo video", type: "url", max: 500, help: "YouTube, Vimeo and Loom play on the page. Other addresses open in a new tab." },
+      { name: "links", label: "More links", type: "links", options: options(linkKindLabel), help: "Documentation, recordings, design references and anything else that supports the project." },
+      { name: "featured", section: "On the site", label: "Feature this project", type: "checkbox", help: "Shown first and larger. Only one project can be featured." },
       published("Off keeps it as a draft that only you can see."),
     ],
   },
   skills: {
     model: "skill",
-    title: "Skills",
-    one: "skill",
+    title: "Tools",
+    one: "tool",
     nameField: "name",
     fields: [
       { name: "name", label: "Name", type: "text", required: true, max: 40 },
       { name: "category", label: "Group", type: "select", required: true, options: skillGroups.map((g) => ({ value: g.category, label: g.title })) },
-      published("Off hides it from the skills list. Projects can still use it."),
+      { name: "purpose", label: "What you use it for", type: "text", max: 60, help: "A few words, for example: Interface design." },
+      { name: "level", label: "Experience", type: "text", max: 24, help: "Optional, in words. For example: Daily use, or Learning." },
+      { name: "icon", label: "Icon", type: "select", options: options(Object.fromEntries(Object.entries(toolIcons).map(([key, { name }]) => [key, name]))), help: "Not in the list? Save first, then upload one below." },
+      published("Only show tools you have really used. Off hides it from the tools section. Projects can still use it."),
     ],
   },
   experience: {
@@ -73,6 +89,22 @@ export const resources = {
       published("Off hides it from the site."),
     ],
   },
+  certificates: {
+    model: "certificate",
+    title: "Certifications",
+    one: "certificate",
+    nameField: "title",
+    fields: [
+      { name: "title", label: "Certificate", type: "text", required: true, max: 120 },
+      { name: "issuer", label: "Given by", type: "text", required: true, max: 120, help: "The school, company or platform that issued it." },
+      { name: "issuedAt", label: "Date issued", type: "date", required: true },
+      { name: "expiresAt", label: "Date it expires", type: "date", help: "Leave it empty if it does not expire." },
+      { name: "credentialUrl", label: "Link to verify it", type: "url", max: 500, help: "The public page where others can check it." },
+      { name: "credentialId", label: "Certificate number", type: "text", max: 80, help: "Shown on the site. Leave it out if it is private." },
+      { name: "description", label: "What it covers", type: "textarea", max: 300 },
+      published("Only show certificates you really have. The section appears on the site with the first one."),
+    ],
+  },
   services: {
     model: "service",
     title: "Services",
@@ -86,7 +118,7 @@ export const resources = {
       published("Vercel's free plan is for non-commercial sites. Move to a paid plan before you show services."),
     ],
   },
-} satisfies Record<string, { model: "project" | "skill" | "experience" | "education" | "service"; title: string; one: string; nameField: string; fields: Field[] }>;
+} satisfies Record<string, { model: "project" | "skill" | "experience" | "education" | "service" | "certificate"; title: string; one: string; nameField: string; fields: Field[] }>;
 
 export type ResourceKey = keyof typeof resources;
 export const isResource = (key: string): key is ResourceKey => Object.hasOwn(resources, key);

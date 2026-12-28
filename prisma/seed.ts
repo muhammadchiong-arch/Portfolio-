@@ -2,6 +2,7 @@ import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../lib/generated/prisma/client";
 import { education, experience, profile, projects, services, skills } from "./content";
+import { toolIconByName } from "./tools";
 
 const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
 
@@ -15,7 +16,7 @@ async function main() {
   await db.$transaction(async (tx) => {
     await tx.siteProfile.create({ data: { ...profile, id: 1 } });
     for (const [position, [name, category, published = true]] of skills.entries())
-      await tx.skill.create({ data: { name, category, published, position } });
+      await tx.skill.create({ data: { name, category, published, position, icon: toolIconByName[name] } });
     for (const [position, { stack, ...project }] of projects.entries())
       await tx.project.create({
         data: {

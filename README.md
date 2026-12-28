@@ -7,7 +7,7 @@ The portfolio of Muhammad Qhair H. Chiong. Next.js, TypeScript, Tailwind CSS, Pr
 | Part | State |
 | --- | --- |
 | Public site: home, project pages, contact form | Done |
-| Dashboard: projects, skills, experience, education, services, inquiries, settings, uploads | Done |
+| Dashboard: projects, tools, experience, education, certifications, services, inquiries, settings, uploads | Done |
 | Admin sign in | Done |
 | Putting it online (Vercel, Neon, Vercel Blob) | Next |
 
@@ -40,6 +40,7 @@ You need [Node.js](https://nodejs.org) 22 or newer (the LTS version) and a free 
 | `npm run build` | Makes the production version. It needs the database, because pages are built from it |
 | `npm run admin` | Makes the admin account, or sets a new password |
 | `npm run secret` | Prints a random secret for `.env` |
+| `npm run db:tools` | Adds common tools to the dashboard, all hidden. Publish only the ones you use |
 | `npm run db:view` | Opens the database in the browser |
 | `npm run db:change` | Makes a new migration after you edit `prisma/schema.prisma` |
 
@@ -54,10 +55,28 @@ Changes from the dashboard show right away. If you change the database another w
 | `components/` | Buttons, cards, forms, navigation |
 | `lib/admin/resources.ts` | The fields of every dashboard list. Add a field here and in the schema |
 | `lib/admin/actions.ts` | Everything the dashboard can change. Each action checks the session first |
+| `lib/project.ts` | The rules for what a project shows: live status, private code links, videos |
+| `lib/link-check.ts` | Visits your live websites when you press "Check live websites" |
+| `lib/tool-icons.ts` | Brand icons for the tools section |
 | `lib/content.ts` | Every database read for the public site. Hidden items are filtered out here |
 | `prisma/schema.prisma` | The tables |
 | `prisma/content.ts` | The first content, used once by the seed |
 | `tests/` | Tests |
+
+## Showing a project
+
+- **Status.** Live needs a website link and your confirmation that it works. Without both, no Live badge is shown.
+- **Private code.** Tick "The repository is private". Visitors see the words, and the link never leaves the server.
+- **Website check.** It runs only when you press the button in Projects, and the page shows the day of the last check. It never changes the status.
+- **Videos.** YouTube, Vimeo and Loom play on the page, and load only after a visitor presses play.
+
+## Certifications
+
+Add one in the dashboard, under Certifications. The section stays off the site until the first one is published.
+
+## Motion
+
+All of it is CSS, with small scripts for scrolling, the menu line and the light in the first tile. Times and curves are at the top of `app/components.css`. Everything is visible without JavaScript, and movement is off for people who ask their device for less motion.
 
 ## Security
 
@@ -80,4 +99,4 @@ Changes from the dashboard show right away. If you change the database another w
 
 Prisma stays on version 7 because Better Auth, the sign-in library, does not support Prisma 8 yet. `overrides` in `package.json` moves two of Prisma's own packages to versions without known security problems.
 
-Icons: [Lucide](https://lucide.dev) (ISC). Fonts: Space Grotesk, Inter and JetBrains Mono (SIL Open Font License).
+Icons: [Lucide](https://lucide.dev) (ISC) and [Simple Icons](https://simpleicons.org) (CC0). Brand names and logos belong to their owners. Fonts: Space Grotesk, Inter and JetBrains Mono (SIL Open Font License).
