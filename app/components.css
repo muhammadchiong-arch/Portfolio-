@@ -397,12 +397,13 @@ html[data-theme-switch="fade"]::view-transition-group(root), html[data-theme-swi
 .dp-board { box-sizing: content-box; padding: var(--space-2); background: #0b0d10; border-radius: var(--radius-md); }
 .dp-board > canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; -webkit-mask: radial-gradient(circle closest-side, #000 78%, transparent 82%) 0 0 / calc(100% / var(--columns)) calc(100% / 11); mask: radial-gradient(circle closest-side, #000 78%, transparent 82%) 0 0 / calc(100% / var(--columns)) calc(100% / 11); }
 /* Without JavaScript the board would stay empty. The names below it are enough. */
-@media (scripting: none) { .dp-board { display: none; } .dp-pick { pointer-events: none; } }
+@media (scripting: none) { .dp-board, .dp-board-play { display: none; } .dp-pick { pointer-events: none; } }
 .dp-pick { min-height: var(--control-height); padding: 0 var(--space-3); background: none; border: 1px solid var(--border); border-radius: var(--radius-md); color: var(--text-secondary); cursor: pointer; transition: color var(--time-hover) ease, background-color var(--time-hover) ease, border-color var(--time-hover) ease, transform var(--time-hover) var(--ease-out); }
-.dp-pick[aria-pressed="true"] { background: var(--accent-subtle); border-color: var(--accent); color: var(--text-primary); }
+.dp-pick[data-active] { background: var(--accent-subtle); border-color: var(--accent); color: var(--text-primary); }
 .dp-pick:active { transform: scale(0.97); transition-duration: var(--time-press); }
-@media (hover: hover) { .dp-pick:hover { color: var(--text-primary); border-color: var(--border-strong); } .dp-pick[aria-pressed="true"]:hover { border-color: var(--accent); } }
-@media (prefers-reduced-motion: reduce) { .dp-pick:active { transform: none; } }
+@media (hover: hover) { .dp-pick:hover { color: var(--text-primary); border-color: var(--border-strong); } .dp-pick[data-active]:hover { border-color: var(--accent); } }
+/* With reduced motion the board does not run, so there is nothing to pause. */
+@media (prefers-reduced-motion: reduce) { .dp-pick:active { transform: none; } .dp-board-play { display: none; } }
 
 /* The blue line follows the reader down the timeline. Its tip stays about two thirds down the screen, and a node fills when the tip gets there.
    The ranges start and end where the line does. The 0px counts the whole screen, or the browser would leave out the space for the menu bar.

@@ -1,27 +1,32 @@
 "use client";
 
+import { Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { boardText, drawWord } from "@/lib/led-font";
 
+const icon = { size: 18, strokeWidth: 1.75, "aria-hidden": true, className: "dp-icon" } as const;
 const ROWS = 11;
-/** One word sweeps in, stays, and the next one follows. Five words take about 4 seconds, then the board rests. */
+/** One word sweeps in, stays long enough to read, and the next one follows. After the last word it starts again. */
 const SWEEP = 350;
-const HOLD = 550;
+const HOLD = 1450;
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
  * The languages I speak, on a small LED board like the walls I set up at events.
- * It runs through them once when it enters the view. Pressing a language shows it again.
+ * It repeats while it is in view, until a visitor pauses it. Pressing a language shows that one and pauses the board.
  * Every pixel of the canvas is one light, and CSS makes it large. The names are also real text below, so nothing depends on the board.
  */
 export function LedBoard({ languages }: { languages: string[] }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const show = useRef<(index: number, sweep: boolean) => void>(() => {});
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  // Coming back from a project starts the effect again. The board then only shows its last word.
+  const next = useRef<() => void>(() => {});
+  const looping = useRef(true);
+  // Coming back from a project starts the effect again. The board then goes on from its last word.
   const played = useRef(false);
   const current = useRef(0);
   const [active, setActive] = useState(0);
+  const [playing, setPlaying] = useState(true);
   const words = languages.map(boardText);
   const columns = Math.max(...words.map((word) => word.length)) * 6 + 3;
   const key = words.join("|");
@@ -31,8 +36,6 @@ export function LedBoard({ languages }: { languages: string[] }) {
     const draw = el?.getContext("2d");
     if (!el || !draw) return;
     const list = key.split("|");
-    // With many languages each one stays a shorter time, so the whole run is always under 5 seconds.
-    const hold = Math.min(HOLD, 4500 / list.length - SWEEP);
     let lit: number[] = Array.from({ length: columns }, () => 0);
     let frame = 0;
 
@@ -49,9 +52,9 @@ export function LedBoard({ languages }: { languages: string[] }) {
 
     show.current = (index, sweep) => {
       cancelAnimationFrame(frame);
-      const next = drawWord(list[index] ?? "", columns);
+      const word = drawWord(list[index] ?? "", columns);
       if (!sweep || calm()) {
-        lit = next;
+        lit = word;
         return paint(-1);
       }
       // It starts from the lights as they are now, so pressing twice never blinks.
@@ -59,33 +62,38 @@ export function LedBoard({ languages }: { languages: string[] }) {
       const step = (now: number) => {
         start ||= now;
         const head = Math.floor(((now - start) / SWEEP) * columns);
-        lit = lit.map((column, x) => (x <= head ? next[x] : column));
+        lit = lit.map((column, x) => (x <= head ? word[x] : column));
         paint(head < columns ? head : -1);
         if (head < columns) frame = requestAnimationFrame(step);
       };
       frame = requestAnimationFrame(step);
     };
 
+    let visible = false;
     const run = (index: number) => {
       played.current = true;
       current.current = index;
       setActive(index);
       show.current(index, true);
-      if (index < list.length - 1) timer.current = setTimeout(() => run(index + 1), SWEEP + hold);
+      wait();
     };
+    next.current = () => run((current.current + 1) % list.length);
+    const wait = () => {
+      clearTimeout(timer.current);
+      if (list.length > 1 && looping.current && visible && !calm()) timer.current = setTimeout(() => next.current(), SWEEP + HOLD);
+    };
+    // The board only runs while it can be seen.
     const observer = "IntersectionObserver" in window
       ? new IntersectionObserver(([entry]) => {
-          if (!entry.isIntersecting) return;
-          observer?.disconnect();
-          if (!played.current) run(0);
+          visible = entry.isIntersecting;
+          if (visible && !played.current && !calm()) run(0);
+          else wait();
         }, { threshold: 0.6 })
       : null;
 
     if (played.current || calm() || !observer) show.current(current.current, false);
-    else {
-      paint(-1);
-      observer.observe(el);
-    }
+    else paint(-1);
+    observer?.observe(el);
     return () => {
       observer?.disconnect();
       clearTimeout(timer.current);
@@ -93,8 +101,15 @@ export function LedBoard({ languages }: { languages: string[] }) {
     };
   }, [key, columns]);
 
-  function pick(index: number) {
+  function play(on: boolean) {
     clearTimeout(timer.current);
+    looping.current = on;
+    setPlaying(on);
+    if (on) next.current();
+  }
+
+  function pick(index: number) {
+    play(false);
     played.current = true;
     current.current = index;
     setActive(index);
@@ -106,13 +121,21 @@ export function LedBoard({ languages }: { languages: string[] }) {
       <div className="dp-board" style={{ aspectRatio: `${columns} / ${ROWS}`, "--columns": columns } as CSSProperties} aria-hidden>
         <canvas ref={canvas} width={columns} height={ROWS} />
       </div>
-      <ul className="flex flex-wrap gap-2" aria-label="Languages I speak">
-        {languages.map((language, i) => (
-          <li key={language}>
-            <button type="button" className="dp-pick control" aria-pressed={i === active} onClick={() => pick(i)}>{language}</button>
-          </li>
-        ))}
-      </ul>
+      <div className="flex items-end gap-2">
+        <ul className="flex flex-1 flex-wrap gap-2" aria-label="Languages I speak">
+          {languages.map((language, i) => (
+            <li key={language}>
+              {/* While the board runs only the look changes, so a screen reader does not announce every word. */}
+              <button type="button" className="dp-pick control" data-active={i === active || undefined} aria-pressed={!playing && i === active} onClick={() => pick(i)}>{language}</button>
+            </li>
+          ))}
+        </ul>
+        {languages.length > 1 ? (
+          <button type="button" className="dp-button dp-button--quiet dp-button--icon dp-board-play" aria-label={playing ? "Pause the language board" : "Play the language board"} onClick={() => play(!playing)}>
+            {playing ? <Pause {...icon} /> : <Play {...icon} />}
+          </button>
+        ) : null}
+      </div>
     </div>
   );
 }
