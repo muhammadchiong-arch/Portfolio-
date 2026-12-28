@@ -3,12 +3,13 @@ import type { ReactNode } from "react";
 import { GithubIcon } from "@/components/brand-icons";
 import { FlowLine } from "@/components/flow-line";
 import { Gallery } from "@/components/gallery";
+import { ProjectStory } from "@/components/project-story";
 import { StatusBadge } from "@/components/status";
 import { ButtonLink, Tags } from "@/components/ui";
 import { Video } from "@/components/video";
 import type { ProjectFull } from "@/lib/content";
 import { formatDay, projectTypeLabel } from "@/lib/format";
-import { shownStage, shownStatus, videoEmbed } from "@/lib/project";
+import { shownStage, shownStatus, storySteps, videoEmbed } from "@/lib/project";
 
 const icon = { size: 18, strokeWidth: 1.75, "aria-hidden": true, className: "dp-icon" } as const;
 const linkIcons = { VIDEO: Film, DOCUMENTATION: FileText, DESIGN: PenTool, OTHER: Link2 };
@@ -32,6 +33,7 @@ export function ProjectView({ project }: { project: ProjectFull }) {
   const stage = shownStage(project.stage, status);
   const embed = videoEmbed(project.videoUrl);
   const cover = project.images.find((image) => image.isThumbnail);
+  const story = storySteps({ ...project, images: project.images.map(({ url, alt, caption }) => ({ url, alt, caption })) });
   const text = (title: string, value: string | null) => (value ? <Part title={title}><p className="body whitespace-pre-line">{value}</p></Part> : null);
 
   return (
@@ -57,7 +59,7 @@ export function ProjectView({ project }: { project: ProjectFull }) {
 
       {project.images.length ? (
         <section className="pt-12" aria-label="Screenshots">
-          <Gallery images={project.images.map(({ id, url, alt, caption }) => ({ id, url, alt, caption }))} title={project.title} morph={cover && { id: cover.id, name: `project-${project.slug}` }} />
+          <Gallery images={project.images.map(({ id, url, alt, caption }) => ({ id, url, alt, caption }))} title={project.title} coverOnly={story.length > 0} morph={cover && { id: cover.id, name: `project-${project.slug}` }} />
         </section>
       ) : null}
       {embed ? <section className="max-w-[46rem] pt-12" aria-label="Demo video"><Video embed={embed} title={project.title} /></section> : null}
@@ -66,17 +68,16 @@ export function ProjectView({ project }: { project: ProjectFull }) {
         <div className="grid max-w-[65ch] content-start gap-10">
           {project.flow.length ? <Part title="How it works"><FlowLine steps={project.flow} title={project.title} /></Part> : null}
           {project.description.length ? <Part title="Overview">{project.description.map((line) => <p key={line} className="body">{line}</p>)}</Part> : null}
-          {text("The problem", project.problem)}
-          {text("The solution", project.solution)}
+          {story.length ? null : <>{text("The problem", project.problem)}{text("The solution", project.solution)}</>}
           {project.role || project.responsibilities.length ? (
             <Part title="My role">
               {project.role ? <p className="body whitespace-pre-line">{project.role}</p> : null}
               {project.responsibilities.length ? <ul className="dp-list body">{project.responsibilities.map((line) => <li key={line}>{line}</li>)}</ul> : null}
             </Part>
           ) : null}
-          {text("Challenges", project.challenges)}
+          {story.length ? null : text("Challenges", project.challenges)}
           {text("What I learned", project.lessons)}
-          {text("Outcome", project.outcome)}
+          {story.length ? null : text("Outcome", project.outcome)}
         </div>
 
         <div className="grid content-start gap-4 self-start md:sticky md:top-24">
@@ -106,6 +107,7 @@ export function ProjectView({ project }: { project: ProjectFull }) {
           </section>
         </div>
       </div>
+      {story.length ? <section className="pt-16" aria-label="Case study"><ProjectStory steps={story} /></section> : null}
     </>
   );
 }

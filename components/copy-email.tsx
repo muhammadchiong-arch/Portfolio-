@@ -28,7 +28,7 @@ export function CopyEmail({ email }: { email: string }) {
 
   return (
     <>
-      <button type="button" className="dp-button dp-button--secondary dp-button--sm control" onClick={copy}>
+      <button type="button" className="dp-button dp-button--secondary control" onClick={copy}>
         {copied ? <Check {...icon} /> : <Copy {...icon} />}{copied ? "Copied" : "Copy email"}
       </button>
       <span className="sr-only" role="status">{copied ? "Email address copied" : ""}</span>

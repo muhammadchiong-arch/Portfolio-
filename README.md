@@ -56,6 +56,7 @@ Changes from the dashboard show right away. If you change the database another w
 | `components/` | Buttons, cards, forms, navigation |
 | `lib/admin/resources.ts` | The fields of every dashboard list. Add a field here and in the schema |
 | `lib/admin/actions.ts` | Everything the dashboard can change. Each action checks the session first |
+| `lib/notify.ts` | Emails you about a new inquiry. The text is in `lib/inquiry-email.ts` |
 | `lib/project.ts` | The rules for what a project shows: live status, private code links, videos |
 | `lib/link-check.ts` | Visits your live websites when you press "Check live websites" |
 | `lib/tool-icons.ts` | Brand icons for the tools section |
@@ -86,6 +87,7 @@ The idea comes from the slanted blue tail of the logo. The same line draws the l
 - **Contact form** (`components/contact-form.tsx`). Only when the server has saved the message, the form fades out and a large check mark draws itself in its place. The panel keeps its height and the keyboard moves to "Message sent".
 - **LED board** (`components/led-board.tsx`, letters in `lib/led-font.ts`). Shows the languages from the dashboard once, one after another, in under 5 seconds. Then it rests. Press a language to see it again.
 - **Timeline** (`app/components.css`). The blue line follows you down Experience and education, and back up. It is only CSS, tied to scrolling.
+- **Project story** (`components/project-story.tsx`). On a project page the picture stays in place and changes with the part being read. It turns on by itself when a project has at least 3 pictures and 3 of these texts: problem, solution, challenges, outcome. The first picture goes with the first text, and so on. On phones each text has its own picture.
 - **Copy email** (`components/copy-email.tsx`). The button says "Copied" for 2 seconds, and only when it worked.
 - **Still on purpose.** Headings, the text of About me and the Contact panel do not move, because they are for reading. The form only answers what you do.
 
@@ -96,6 +98,7 @@ Most of it is CSS, with small scripts for scrolling, the menu line, the theme an
 - One admin account and no sign-up. Sign in is blocked for 5 minutes after 5 tries.
 - The session is checked on the server in every dashboard page and action.
 - The contact form allows 3 messages in 10 minutes from one visitor, and has a trap for bots.
+- A new inquiry is saved first, and then emailed to you with [Resend](https://resend.com) when `RESEND_API_KEY` and `INQUIRY_EMAIL` are set. The email is plain text, so nothing a visitor types can turn into a link that looks official. If the email fails, the message is still in the dashboard.
 - Uploads are checked by their real content. Pictures are redrawn, which removes hidden details such as location.
 - Browsers may only load code from this site.
 

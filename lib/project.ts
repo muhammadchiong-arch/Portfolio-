@@ -52,3 +52,15 @@ export function bentoSpans(count: number): number[] {
   const wide = count % 3 === 0 ? 0 : count % 3 === 2 ? 2 : 4;
   return Array.from({ length: count }, (_, i) => (i < wide ? 3 : 2));
 }
+
+type StoryFacts<T> = { problem: string | null; solution: string | null; challenges: string | null; outcome: string | null; images: T[] };
+
+/**
+ * The parts of the scrolling story, each with a picture: the first picture goes with the first part, and so on.
+ * It needs 3 written parts and 3 pictures. With less, the page keeps its normal layout.
+ */
+export function storySteps<T>({ problem, solution, challenges, outcome, images }: StoryFacts<T>) {
+  const parts = [["The problem", problem], ["The solution", solution], ["Challenges", challenges], ["Outcome", outcome]].filter((part): part is [string, string] => Boolean(part[1]));
+  if (parts.length < 3 || images.length < 3) return [];
+  return parts.map(([title, text], i) => ({ title, text, image: images[Math.min(i, images.length - 1)] }));
+}

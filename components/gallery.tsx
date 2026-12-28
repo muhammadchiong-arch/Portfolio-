@@ -9,7 +9,7 @@ type Picture = { id: string; url: string; alt: string; caption: string | null };
 const icon = { size: 20, strokeWidth: 1.75, "aria-hidden": true, className: "dp-icon" } as const;
 
 /** Screenshots, and a full-screen view of them. Swiping is the browser's own scrolling, so it feels native. */
-export function Gallery({ images, title, morph }: { images: Picture[]; title: string; morph?: { id: string; name: string } }) {
+export function Gallery({ images, title, coverOnly = false, morph }: { images: Picture[]; title: string; coverOnly?: boolean; morph?: { id: string; name: string } }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const goal = useRef(0);
@@ -61,12 +61,16 @@ export function Gallery({ images, title, morph }: { images: Picture[]; title: st
     if (!(event.target as HTMLElement).closest("img, button, .dp-lightbox-bar")) dialog.current?.close();
   };
 
+  // With a story below, only the card picture is shown here. The full-screen view still has them all.
+  const cover = Math.max(0, images.findIndex((image) => image.id === morph?.id));
+
   return (
     <>
       <ul className="grid gap-4 md:grid-cols-2">
         {images.map((image, i) => {
-          const wide = images.length % 2 === 1 && i === 0;
-          const picture = <Image src={image.url} alt={image.alt} fill preload={i === 0} sizes={wide ? "(min-width: 1200px) 1150px, 100vw" : "(min-width: 768px) 600px, 100vw"} className="dp-media object-top" />;
+          if (coverOnly && i !== cover) return null;
+          const wide = coverOnly || (images.length % 2 === 1 && i === 0);
+          const picture = <Image src={image.url} alt={image.alt} fill preload={coverOnly || i === 0} sizes={wide ? "(min-width: 1200px) 1150px, 100vw" : "(min-width: 768px) 600px, 100vw"} className="dp-media object-top" />;
           return (
             <li key={image.id} className={wide ? "md:col-span-2" : undefined}>
               <figure>

@@ -22,6 +22,11 @@
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
   }
+  /* A very long project page is sent hidden, and a script puts it in place. Without JavaScript it is shown where it is. */
+  @media (scripting: none) {
+    body [hidden][id^="S:"] { display: block !important; max-width: var(--container); margin-inline: auto; padding-inline: var(--space-4); }
+    .dp-loading { display: none !important; }
+  }
 }
 
 @layer components {
@@ -36,6 +41,7 @@
     .container-page { padding-inline: var(--space-5); }
     .dp-nav-bar { padding-inline: max(var(--space-5), calc((100% - var(--container)) / 2 + var(--space-5))); }
     .section { padding-block: var(--space-9) 0; }
-    .hero-title { font-size: 3.5rem; }
+    .hero-title { font-size: 3rem; }
   }
+  @media (min-width: 1024px) { .hero-title { font-size: 3.5rem; } }
 }

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { ArrowRight, ArrowUpRight, Code, Database, FileText, LayoutDashboard, Mail, MapPin, Wrench } from "lucide-react";
 import Image from "next/image";
 import { ViewTransition, type CSSProperties } from "react";
@@ -13,13 +14,17 @@ import { StatusBadge } from "@/components/status";
 import { categoryIcons, ToolIcon } from "@/components/tool-icon";
 import { ButtonLink, SectionTitle } from "@/components/ui";
 import { getCertificates, getProfile, getProjects, getServices, getSkills, getTimeline } from "@/lib/content";
+import { env } from "@/lib/env";
 import { experienceTypeLabel, formatIssued, formatPeriod, skillGroups } from "@/lib/format";
+import { personData } from "@/lib/person";
 import { bentoSpans } from "@/lib/project";
 
 const icon = { size: 18, strokeWidth: 1.75, "aria-hidden": true, className: "dp-icon" } as const;
 const serviceIcons = { "layout-dashboard": LayoutDashboard, code: Code, database: Database, wrench: Wrench };
 /** Where an item comes in the entrance. The buttons use a shorter one, so they are ready within half a second. */
 const order = (n: number) => ({ "--reveal-order": n }) as CSSProperties;
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default async function HomePage() {
   const [profile, projects, skills, services, { experience, education }, certificates] = await Promise.all([
@@ -34,6 +39,7 @@ export default async function HomePage() {
   return (
     <ViewTransition enter="page" exit="page" default="none">
     <div className="container-page">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: personData(profile, env.SITE_URL) }} />
       <section aria-labelledby="name" data-hero className="grid gap-4 pt-4 md:grid-cols-[3fr_2fr] md:pt-6">
         <div className="dp-tile dp-hero md:min-h-[30rem] md:p-8">
           <HeroBackdrop />
