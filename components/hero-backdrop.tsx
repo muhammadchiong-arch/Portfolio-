@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { LedWall } from "@/components/led-wall";
 
 /**
  * What sits behind the introduction, and behind the person in the photo ("photo").
@@ -9,6 +10,16 @@ import { useEffect, useRef } from "react";
  */
 export function HeroBackdrop({ photo = false }: { photo?: boolean }) {
   const light = useRef<HTMLDivElement>(null);
+
+  // A page you left is kept, and its CSS starts again when you come back. This mark tells the hero text it was already typed.
+  useEffect(() => {
+    let seen = false;
+    const frame = requestAnimationFrame(() => { seen = true; });
+    return () => {
+      cancelAnimationFrame(frame);
+      if (seen) document.documentElement.dataset.heroTyped = "";
+    };
+  }, []);
 
   useEffect(() => {
     const el = light.current;
@@ -48,7 +59,7 @@ export function HeroBackdrop({ photo = false }: { photo?: boolean }) {
 
   return (
     <div className={photo ? "dp-backdrop dp-backdrop--photo" : "dp-backdrop"} aria-hidden>
-      {photo ? <div className="dp-glow" /> : null}
+      {photo ? <div className="dp-glow"><LedWall /></div> : null}
       <div ref={light} className="dp-light" />
     </div>
   );

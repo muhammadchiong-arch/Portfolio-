@@ -96,6 +96,8 @@ model Project {
   summary          String
   description      String[]
   features         String[]
+  /// The steps of the system in order, for the flow line. Empty, or 3 to 6 short steps.
+  flow             String[]
   role             String?
   problem          String?
   solution         String?

@@ -1,14 +1,14 @@
 "use client";
 
-import { useLayoutEffect, useRef, type ReactNode, type Ref } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 
 /**
  * Fades its children in, each once, when they enter the view.
  * The page is sent with everything visible. Only this script can make a child wait, so nothing is lost without it,
  * and CSS keeps waiting children visible when reduced motion is on.
  */
-export function Reveal({ children, className, as: Box = "div" }: { children: ReactNode; className?: string; as?: "div" | "ol" }) {
-  const ref = useRef<HTMLElement>(null);
+export function Reveal({ children, className }: { children: ReactNode; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
   // Coming back to a page starts the effect again. What was seen once stays.
   const seen = useRef(new WeakSet<Element>());
 
@@ -51,5 +51,5 @@ export function Reveal({ children, className, as: Box = "div" }: { children: Rea
     };
   }, []);
 
-  return <Box ref={ref as Ref<HTMLDivElement & HTMLOListElement>} className={className}>{children}</Box>;
+  return <div ref={ref} className={className}>{children}</div>;
 }

@@ -4,6 +4,7 @@ import { ViewTransition, type CSSProperties } from "react";
 import { GithubIcon, LinkedinIcon } from "@/components/brand-icons";
 import { ContactForm } from "@/components/contact-form";
 import { HeroBackdrop } from "@/components/hero-backdrop";
+import { KeyWords, Typed } from "@/components/hero-text";
 import { ProjectCard } from "@/components/project-card";
 import { Reveal } from "@/components/reveal";
 import { StatusBadge } from "@/components/status";
@@ -15,7 +16,7 @@ import { bentoSpans } from "@/lib/project";
 
 const icon = { size: 18, strokeWidth: 1.75, "aria-hidden": true, className: "dp-icon" } as const;
 const serviceIcons = { "layout-dashboard": LayoutDashboard, code: Code, database: Database, wrench: Wrench };
-/** Where an item comes in the entrance, which is over in under a second. */
+/** Where an item comes in the entrance. The buttons use a shorter one, so they are ready within half a second. */
 const order = (n: number) => ({ "--reveal-order": n }) as CSSProperties;
 
 export default async function HomePage() {
@@ -36,14 +37,14 @@ export default async function HomePage() {
           <HeroBackdrop />
           <div className="grid gap-4">
             {profile.isAvailable === null ? null : <p className="dp-enter" style={order(0)}><StatusBadge status={profile.isAvailable ? "available" : "unavailable"} /></p>}
-            <p className="body-lg dp-secondary dp-enter" style={order(1)}>Hi, I am</p>
+            <p className="body-lg dp-secondary dp-enter" style={order(0)}>Hi, I am</p>
             <h1 id="name" className="display hero-title">
-              {profile.name.split(" ").flatMap((word, i) => [i ? " " : "", <span key={i} className="dp-word"><span style={order(2 + i)}>{word}</span></span>])}
+              {profile.name.split(" ").flatMap((word, i) => [i ? " " : "", <span key={i} className="dp-word"><span style={order(1 + i)}>{word}</span></span>])}
             </h1>
-            <p className="title-3 text-accent dp-enter" style={order(5)}>{profile.title}</p>
-            <p className="body-lg max-w-[34rem] dp-enter" style={order(6)}>{profile.intro}</p>
+            <p className="title-3 text-accent"><Typed>{profile.title}</Typed></p>
+            <p className="body-lg max-w-[34rem] dp-enter" style={order(2)}><KeyWords>{profile.intro}</KeyWords></p>
           </div>
-          <div className="dp-enter mt-auto flex flex-wrap items-center gap-3 pt-6" style={order(7)}>
+          <div className="dp-enter dp-enter--quick mt-auto flex flex-wrap items-center gap-3 pt-6" style={order(3)}>
             <ButtonLink href="#projects">
               <span>View projects</span><ArrowRight {...icon} />
             </ButtonLink>
@@ -103,13 +104,13 @@ export default async function HomePage() {
 
       <section aria-labelledby="about" className="section">
         <SectionTitle id="about">About me</SectionTitle>
-        <Reveal className="grid max-w-[65ch] gap-4">
+        <div className="grid max-w-[65ch] gap-4">
           {profile.about.map((text) => <p key={text} className="body-lg">{text}</p>)}
           <p className="body dp-secondary">I speak {new Intl.ListFormat("en").format(profile.languages)}.</p>
-        </Reveal>
+        </div>
         <div className="mt-12">
           <h3 className="title-2">Education and experience</h3>
-          <Reveal as="ol" className="mt-2">
+          <ol className="dp-timeline mt-2">
             {education.map((item) => (
               <li key={item.id} className="dp-time">
                 <p className="label dp-secondary">{item.periodLabel}</p>
@@ -130,7 +131,7 @@ export default async function HomePage() {
                 </div>
               </li>
             ))}
-          </Reveal>
+          </ol>
         </div>
       </section>
 
@@ -181,7 +182,7 @@ export default async function HomePage() {
       ) : null}
 
       <section aria-labelledby="contact" className="section">
-        <Reveal className="grid gap-8 rounded-2xl bg-(--accent-subtle) p-6 md:grid-cols-[2fr_3fr] md:p-8">
+        <div className="grid gap-8 rounded-2xl bg-(--accent-subtle) p-6 md:grid-cols-[2fr_3fr] md:p-8">
           <div className="grid content-start gap-3">
             <h2 id="contact" className="title-1">Contact</h2>
             <p className="body-lg">Hiring, or have a system in mind? Tell me what you need.</p>
@@ -190,7 +191,7 @@ export default async function HomePage() {
             ) : null}
           </div>
           <ContactForm services={services.filter((s) => s.available).map(({ id, title }) => ({ id, title }))} />
-        </Reveal>
+        </div>
       </section>
     </div>
     </ViewTransition>

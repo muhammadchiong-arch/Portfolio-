@@ -2,6 +2,7 @@ import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { ViewTransition } from "react";
+import { FlowLine } from "@/components/flow-line";
 import { StatusBadge } from "@/components/status";
 import { Tags } from "@/components/ui";
 import type { ProjectSummary } from "@/lib/content";
@@ -40,6 +41,7 @@ export function ProjectCard({ project }: { project: ProjectSummary }) {
             <Link className="dp-stretch" href={`/projects/${project.slug}`}>{project.title}</Link>
           </h3>
           <p className={`dp-secondary ${project.featured ? "body" : "small"}`}>{project.summary}</p>
+          {picture ? null : <FlowLine steps={project.flow} title={project.title} />}
           <Tags items={project.skills.map((s) => s.skill.name)} />
           {stage ? <p className="small dp-secondary">{stage}</p> : null}
           <div className="dp-project-foot">

@@ -77,7 +77,15 @@ Add one in the dashboard, under Certifications. The section stays off the site u
 
 ## Motion
 
-All of it is CSS, with small scripts for scrolling, the menu line and the light in the first tile. Times and curves are at the top of `app/components.css`. Everything is visible without JavaScript, and movement is off for people who ask their device for less motion.
+The idea comes from the slanted blue tail of the logo. The same line draws the logo, shows the steps of a system and wipes in the other theme.
+
+- **System flow line** (`components/flow-line.tsx`). Draws once when it enters the view. A dot travels it when you point at a card or reach it with the keyboard. Add 3 to 6 steps in the dashboard, under Projects, in "How it works, step by step".
+- **Theme button** (`lib/theme-sweep.ts`). A slanted line crosses the page in 600ms with the new theme behind it. Other browsers change the theme at once.
+- **LED wall** (`components/led-wall.tsx`). Square panels behind the portrait light up once, for about 1.5 seconds, when the page opens. It stands for work with a mobile LED wall crew.
+- **Hero text** (`components/hero-text.tsx`). The title types itself once. When the introduction ends with a list like "a, b and c", the three words get a soft mark. Any other sentence stays plain.
+- **Still on purpose.** Headings, About me, Education and Contact do not move, because they are for reading.
+
+Most of it is CSS, with small scripts for scrolling, the menu line, the theme and the light in the first tile. Times and curves are at the top of `app/components.css`. Everything is visible without JavaScript, and movement is off for people who ask their device for less motion.
 
 ## Security
 

@@ -9,7 +9,7 @@ export const categoryIcons = { LANGUAGE: Code, FRONTEND: LayoutDashboard, BACKEN
 export function ToolIcon({ tool }: { tool: { icon: string | null; iconUrl: string | null; category: SkillCategory } }) {
   if (tool.iconUrl) return <Image src={tool.iconUrl} alt="" width={20} height={20} className="dp-icon size-5 object-contain" />;
   const brand = tool.icon && Object.hasOwn(toolIcons, tool.icon) ? toolIcons[tool.icon] : null;
-  if (brand) return <svg width={20} height={20} viewBox="0 0 24 24" fill="currentColor" aria-hidden className="dp-icon"><path d={brand.path} /></svg>;
-  const Icon = categoryIcons[tool.category];
+  if (brand?.path) return <svg width={20} height={20} viewBox="0 0 24 24" fill="currentColor" aria-hidden className="dp-icon"><path d={brand.path} /></svg>;
+  const Icon = brand ? Database : categoryIcons[tool.category];
   return <Icon size={20} strokeWidth={1.75} aria-hidden className="dp-icon" />;
 }

@@ -1,6 +1,7 @@
 import { ArrowUpRight, Check, FileText, Film, Globe, Link2, Lock, PenTool } from "lucide-react";
 import type { ReactNode } from "react";
 import { GithubIcon } from "@/components/brand-icons";
+import { FlowLine } from "@/components/flow-line";
 import { Gallery } from "@/components/gallery";
 import { StatusBadge } from "@/components/status";
 import { ButtonLink, Tags } from "@/components/ui";
@@ -63,6 +64,7 @@ export function ProjectView({ project }: { project: ProjectFull }) {
 
       <div className="grid gap-12 pt-12 md:grid-cols-[3fr_2fr]">
         <div className="grid max-w-[65ch] content-start gap-10">
+          {project.flow.length ? <Part title="How it works"><FlowLine steps={project.flow} title={project.title} /></Part> : null}
           {project.description.length ? <Part title="Overview">{project.description.map((line) => <p key={line} className="body">{line}</p>)}</Part> : null}
           {text("The problem", project.problem)}
           {text("The solution", project.solution)}

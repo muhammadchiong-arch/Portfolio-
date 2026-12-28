@@ -62,9 +62,25 @@ textarea.dp-input { resize: vertical; }
 .dp-nav { position: sticky; top: 0; z-index: 10; container-type: inline-size; view-transition-name: site-nav; }
 .dp-nav-menu { position: relative; }
 .dp-nav-line { position: absolute; left: 0; bottom: 4px; width: 1px; height: 2px; background: var(--accent); opacity: 0; transform-origin: left; pointer-events: none; transition: transform 250ms var(--ease-out), opacity var(--time-hover) ease; }
-.dp-nav-bar { position: relative; display: flex; align-items: center; gap: var(--space-4); height: var(--nav-height); padding: 0 var(--space-5); background: var(--surface-nav); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); }
+.dp-nav-bar { position: relative; display: flex; align-items: center; gap: var(--space-4); height: var(--nav-height); padding: 0 var(--space-5); background: var(--surface-nav); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+/* The line under the menu. It fades in over the first 40px of scrolling. Browsers without scroll timelines always show it. */
+.dp-nav-bar::after { content: ""; position: absolute; inset: auto 0 0; height: 1px; background: var(--border); pointer-events: none; }
+@supports (animation-timeline: scroll()) {
+  .dp-nav-bar::after { opacity: 0; animation: dp-line-in linear both; animation-timeline: scroll(root); animation-range: 0 40px; }
+}
+@keyframes dp-line-in { to { opacity: 1; } }
+/* The sun and the moon share one place. Each turns a little as it fades. */
+.dp-theme { display: inline-grid; }
+.dp-theme > .dp-icon { grid-area: 1 / 1; transition: opacity var(--time-hover) ease, transform var(--time-hover) var(--ease-out); }
+[data-theme="light"] .dp-theme-sun, :root:not([data-theme="light"]) .dp-theme-moon { opacity: 0; transform: rotate(45deg); }
 /* The tail hangs below the letters, so the mark sits a little lower to line up with the name. */
-.dp-mark { flex: none; display: block; width: auto; height: 1.625rem; transform: translateY(2px); }
+.dp-mark { flex: none; display: block; width: auto; height: 1.625rem; overflow: visible; transform: translateY(2px); }
+/* The blue tail is the signature. In the menu it is wiped in once, after the letters. The menu stays when the page changes, so it does not replay. */
+.dp-brand .dp-mark-tail { animation: dp-tail var(--time-enter) var(--ease-out) 300ms backwards; transition: transform var(--time-hover) var(--ease-out); }
+@keyframes dp-tail { from { clip-path: inset(0 0 100%); } to { clip-path: inset(0); } }
+/* 2px on screen along its own slant. The numbers are in the units of the drawing. */
+@media (hover: hover) and (pointer: fine) { .dp-brand:hover .dp-mark-tail { transform: translate(3.05px, 4.06px); } }
+.dp-brand:focus-visible .dp-mark-tail { transform: translate(3.05px, 4.06px); }
 .dp-brand { display: inline-flex; align-items: center; gap: var(--space-3); text-decoration: none; margin-right: auto; white-space: nowrap; }
 .dp-nav ul { display: flex; gap: var(--space-1); }
 .dp-navlink { display: flex; align-items: center; height: var(--control-height); padding: 0 var(--space-3); border-radius: var(--radius-md); color: var(--text-secondary); text-decoration: none; transition: color var(--time-hover) ease; }
@@ -101,6 +117,7 @@ textarea.dp-input { resize: vertical; }
 .dp-reveal-load > :nth-child(4) { --reveal-order: 3; }
 .dp-reveal-load > :nth-child(5) { --reveal-order: 4; }
 .dp-reveal-load > :nth-child(n + 6) { --reveal-order: 5; }
+.dp-enter--quick { --time-enter: 300ms; }
 /* The name slides up from behind its own line, one word after the other. */
 .dp-word { display: inline-block; overflow: clip; overflow-clip-margin: 0.02em; padding-bottom: 0.14em; margin-bottom: -0.14em; }
 .dp-word > span { display: inline-block; animation: dp-word 700ms var(--ease-out) backwards; animation-delay: calc(var(--reveal-order, 0) * var(--time-stagger)); }
@@ -209,6 +226,50 @@ html:has(.dp-lightbox[open]) { overflow: hidden; }
 .dp-link { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--control-height); padding: 0; background: none; border: 0; color: var(--accent); text-decoration: none; cursor: pointer; transition: color var(--time-hover) ease; }
 .dp-link:hover { color: var(--accent-hover); text-decoration: underline; text-underline-offset: 4px; }
 
+/* The flow line: the steps of a system, joined by the blue line. Down on narrow places, across on wide ones.
+   Every step gets the same space, so the line from the first step to the last is (steps - 1) / steps of the whole. */
+.dp-flow-box { container-type: inline-size; padding-block: var(--space-2); }
+.dp-flow { position: relative; --reach: calc(100% * (var(--steps) - 1) / var(--steps)); --undrawn: scaleY(0); --end: translateY(100%); }
+.dp-flow > ol { display: grid; grid-auto-rows: 1fr; }
+.dp-flow li { position: relative; min-height: 2rem; padding: 0 0 var(--space-2) var(--space-5); overflow-wrap: anywhere; }
+.dp-flow li::before, .dp-flow li::after { content: ""; position: absolute; top: 3px; left: 0; width: 12px; height: 12px; border: 2px solid var(--border-strong); border-radius: 50%; background: var(--surface-primary); }
+.dp-flow li::after { border-color: var(--accent); background: var(--accent); }
+.dp-flow-path { position: absolute; top: 9px; left: 5px; width: 2px; height: var(--reach); }
+.dp-flow-path::before, .dp-flow-path::after { content: ""; position: absolute; inset: 0; background: var(--border-strong); transform-origin: top left; }
+.dp-flow-path::after { background: var(--accent); }
+.dp-flow-dot { position: absolute; z-index: 1; inset: 0; opacity: 0; transition: opacity var(--time-hover) ease, transform 0s var(--time-hover); }
+.dp-flow-dot::after { content: ""; position: absolute; top: -3px; left: -2px; width: 6px; height: 6px; border-radius: 50%; background: var(--text-primary); }
+@container (min-width: 30rem) {
+  .dp-flow:not(.dp-flow--long) { --undrawn: scaleX(0); --end: translateX(100%); }
+  .dp-flow:not(.dp-flow--long) > ol { grid-template-columns: repeat(var(--steps), minmax(0, 1fr)); }
+  .dp-flow:not(.dp-flow--long) li { min-height: 0; padding: 1.375rem var(--space-3) 0 0; }
+  .dp-flow:not(.dp-flow--long) li::before, .dp-flow:not(.dp-flow--long) li::after { top: 0; }
+  .dp-flow:not(.dp-flow--long) .dp-flow-path { top: 5px; left: 6px; width: var(--reach); height: 2px; }
+  .dp-flow:not(.dp-flow--long) .dp-flow-dot::after { top: -2px; left: -3px; }
+}
+@container (min-width: 40rem) {
+  .dp-flow--long { --undrawn: scaleX(0); --end: translateX(100%); }
+  .dp-flow--long > ol { grid-template-columns: repeat(var(--steps), minmax(0, 1fr)); }
+  .dp-flow--long li { min-height: 0; padding: 1.375rem var(--space-3) 0 0; }
+  .dp-flow--long li::before, .dp-flow--long li::after { top: 0; }
+  .dp-flow--long .dp-flow-path { top: 5px; left: 6px; width: var(--reach); height: 2px; }
+  .dp-flow--long .dp-flow-dot::after { top: -2px; left: -3px; }
+}
+/* Drawing: the line grows, and each node fills at the moment the line gets there (--at). */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .dp-flow:not([data-draw="wait"], [data-draw="done"]) .dp-flow-path::after { animation: dp-draw 900ms var(--ease-out) var(--hold, 0ms) backwards; }
+  .dp-flow:not([data-draw="wait"], [data-draw="done"]) li::after { animation: dp-node 150ms ease calc(var(--at) + var(--hold, 0ms)) backwards; }
+  .dp-flow[data-draw="wait"] .dp-flow-path::after { transform: var(--undrawn); }
+  .dp-flow[data-draw="wait"] li::after { opacity: 0; }
+  /* In a card, the card comes up first. */
+  .dp-project .dp-flow[data-draw="in"] { --hold: 200ms; }
+  /* A dot goes along the line once. Leaving fades it where it is, and coming back in time lets it go on from there. */
+  .dp-project:has(.dp-stretch:focus-visible) .dp-flow-dot { opacity: 1; transform: var(--end); transition: opacity var(--time-press) ease, transform 900ms var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) { .dp-project:hover .dp-flow-dot { opacity: 1; transform: var(--end); transition: opacity var(--time-press) ease, transform 900ms var(--ease-out); } }
+}
+@keyframes dp-draw { from { transform: var(--undrawn); } }
+@keyframes dp-node { from { opacity: 0; transform: scale(0.5); } }
+
 .dp-toolbox { display: grid; gap: var(--space-4); }
 @media (min-width: 640px) { .dp-toolbox { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dp-toolbox > :last-child:nth-child(odd) { grid-column: span 2; } }
 @media (min-width: 1024px) {
@@ -230,6 +291,11 @@ html:has(.dp-lightbox[open]) { overflow: hidden; }
 .dp-time > .label { padding-top: var(--space-1); }
 .dp-time .small { margin-top: var(--space-3); max-width: var(--measure); }
 .dp-time .control { margin-top: var(--space-2); }
+/* The same blue line runs down the timeline. This part of the page stays still, because it is for reading. */
+.dp-timeline { position: relative; padding-left: var(--space-6); }
+.dp-timeline::before { content: ""; position: absolute; top: 2.125rem; bottom: var(--space-5); left: 5px; width: 2px; background: var(--accent); }
+.dp-timeline > li { position: relative; }
+.dp-timeline > li::before { content: ""; position: absolute; z-index: 1; top: 2rem; left: calc(-1 * var(--space-6)); width: 12px; height: 12px; border: 2px solid var(--accent); border-radius: 50%; background: var(--background); }
 .dp-kind { margin-left: var(--space-3); color: var(--accent); }
 @media (max-width: 560px) { .dp-time { grid-template-columns: minmax(0, 1fr); } }
 .dp-certificate { display: grid; gap: var(--space-5); padding: var(--space-5); transition: border-color var(--time-hover) ease; }
@@ -259,6 +325,8 @@ html:has(.dp-lightbox[open]) { overflow: hidden; }
 .dp-empty > .dp-icon { color: var(--text-secondary); }
 
 @media (prefers-reduced-motion: reduce) {
+  .dp-brand .dp-mark-tail { animation: none; transform: none !important; transition: none; }
+  .dp-theme > .dp-icon { transform: none !important; transition: none; }
   .dp-button, .dp-nav-menu, .dp-nav-line, .dp-project, .dp-shot, .dp-video-play { transition-property: opacity, background-color, border-color, color, visibility; }
   .dp-button:active, .dp-nav-menu, .dp-project.dp-project.dp-project:hover, .dp-project:has(.dp-stretch:active), .dp-shot:active, .dp-video > button:active .dp-video-play { transform: none; }
   .dp-spin, .dp-notice, .dp-reveal-load > *, [data-reveal="in"], .dp-word > span, .dp-photo, .dp-dot::after { animation: none; }
@@ -266,4 +334,36 @@ html:has(.dp-lightbox[open]) { overflow: hidden; }
   .dp-project .dp-media.dp-media, .dp-shot .dp-media.dp-media, .dp-cue > .dp-icon.dp-icon, .dp-button > span + .dp-icon.dp-icon, .dp-link > .dp-icon.dp-icon { transform: none !important; transition: none; }
 }
 @media (prefers-reduced-transparency: reduce) { .dp-nav-bar { background: var(--background); -webkit-backdrop-filter: none; backdrop-filter: none; } }
-@media (prefers-contrast: more) { .dp-tile, .dp-card, .dp-nav-bar, .dp-status { border-color: var(--border-strong); } }
+@media (prefers-contrast: more) { .dp-tile, .dp-card, .dp-status { border-color: var(--border-strong); } .dp-nav-bar::after { background: var(--border-strong); } }
+
+/* Changing the theme: a slanted line, like the tail of the logo, wipes the new theme in. See lib/theme-sweep.ts. */
+.dp-theme-line { position: fixed; top: 0; left: 0; z-index: 50; width: clamp(4px, 0.5vw, 7px); height: 100%; background: var(--accent); transform-origin: top left; pointer-events: none; view-transition-name: theme-line; }
+/* The menu bar has its own rules for page changes. Here it must change together with the page. */
+html[data-theme-switch] .dp-nav { view-transition-name: none; }
+html[data-theme-switch] *, html[data-theme-switch] *::before, html[data-theme-switch] *::after { transition: none !important; }
+html[data-theme-switch]::view-transition { pointer-events: none; }
+html[data-theme-switch="sweep"]::view-transition-old(root), html[data-theme-switch="sweep"]::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-group(theme-line) { animation: none; z-index: 20; }
+::view-transition-old(theme-line), ::view-transition-new(theme-line) { animation: none; }
+/* Reduced motion: only a short fade. */
+html[data-theme-switch="fade"]::view-transition-group(root), html[data-theme-switch="fade"]::view-transition-old(root), html[data-theme-switch="fade"]::view-transition-new(root) { animation-duration: 200ms; }
+
+/* The LED wall behind the portrait. See components/led-wall.tsx. */
+.dp-led { position: absolute; top: 0; left: 0; image-rendering: pixelated; }
+
+/* The hero text. It plays once per visit, not again when you come back from a project. See components/hero-text.tsx. */
+/* The marks stay still, so the typing and the LED wall are the only things that move. They sit behind the whole sentence, so they never cover a comma. */
+.dp-keys { position: relative; z-index: 0; }
+.dp-key { position: relative; white-space: nowrap; }
+.dp-key::before { content: ""; position: absolute; z-index: -1; inset: 0.1em -0.2em 0; border-radius: 4px; background: var(--accent-subtle); }
+.dp-typed > span { display: inline-block; white-space: pre; }
+.dp-typed > span > span { position: relative; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-hero-typed]) .dp-typed > span > span { animation: dp-letter 1ms linear backwards; animation-delay: calc(350ms + var(--letter) * 32ms); }
+  /* The cursor is on one letter at a time. On the last letter it blinks twice and goes away. */
+  html:not([data-hero-typed]) .dp-typed > span > span::after { content: ""; position: absolute; right: -3px; top: 0.12em; width: 2px; height: 1em; background: var(--accent); opacity: 0; animation: dp-cursor 32ms step-end; animation-delay: calc(350ms + var(--letter) * 32ms); }
+  html:not([data-hero-typed]) .dp-typed > span:last-child > span:last-child::after { animation: dp-blink 500ms step-end 2; animation-delay: calc(350ms + var(--letter) * 32ms); }
+}
+@keyframes dp-letter { from { opacity: 0; } }
+@keyframes dp-cursor { from { opacity: 1; } to { opacity: 1; } }
+@keyframes dp-blink { 0% { opacity: 1; } 60%, 100% { opacity: 0; } }

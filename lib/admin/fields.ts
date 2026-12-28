@@ -10,6 +10,8 @@ export type Field = {
   required?: boolean;
   max?: number;
   help?: string;
+  /** For lines: how many are allowed when there are any, and how long each may be. */
+  lines?: { min: number; max: number; length: number };
   /** Starts a new part of the form with this heading. */
   section?: string;
   options?: { value: string; label: string }[];
@@ -50,8 +52,13 @@ function readOne(field: Field, form: FormData): { value: FieldValue | Date; erro
   if (text.length > max) return { value: text, error: `Use at most ${max} characters. You have ${text.length}.` };
 
   switch (field.type) {
-    case "lines":
-      return { value: splitLines(text) };
+    case "lines": {
+      const value = splitLines(text);
+      const { min, max: most, length } = field.lines ?? { min: 0, max: Infinity, length: Infinity };
+      if (value.length < min || value.length > most) return { value, error: `Use ${min} to ${most} lines, or leave it empty. You have ${value.length}.` };
+      const long = value.findIndex((line) => line.length > length);
+      return long < 0 ? { value } : { value, error: `Line ${long + 1} is too long. Use at most ${length} characters.` };
+    }
     case "select":
       return field.options?.some((option) => option.value === text) ? { value: text } : { value: text, error: "Pick one from the list." };
     case "date": {

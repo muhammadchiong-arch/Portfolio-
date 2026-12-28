@@ -1,6 +1,5 @@
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
-import { Reveal } from "@/components/reveal";
 
 type Variant = "primary" | "secondary" | "quiet";
 
@@ -20,11 +19,11 @@ export function Tags({ items, label = "Technologies" }: { items: string[]; label
 
 export function SectionTitle({ id, children, intro }: { id: string; children: ReactNode; intro?: string }) {
   return (
-    <Reveal className="dp-section">
+    <div className="dp-section">
       <div>
         <h2 id={id} className="title-1">{children}</h2>
         {intro ? <p className="body dp-secondary">{intro}</p> : null}
       </div>
-    </Reveal>
+    </div>
   );
 }

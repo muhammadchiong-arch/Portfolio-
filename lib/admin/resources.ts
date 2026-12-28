@@ -28,6 +28,7 @@ export const resources = {
       { name: "problem", label: "The problem", type: "textarea", max: 1000 },
       { name: "solution", label: "The solution", type: "textarea", max: 1000 },
       { name: "features", label: "What it does", type: "lines", help: "One feature per line." },
+      { name: "flow", label: "How it works, step by step", type: "lines", lines: { min: 3, max: 6, length: 24 }, help: "Optional. 3 to 6 short steps in order, one per line, up to 24 characters each. Only real steps of the system." },
       { name: "role", label: "My role", type: "textarea", max: 1000, help: "What you built yourself. Important for group work." },
       { name: "responsibilities", label: "What I was responsible for", type: "lines", help: "One per line." },
       { name: "challenges", label: "Challenges", type: "textarea", max: 2000 },
